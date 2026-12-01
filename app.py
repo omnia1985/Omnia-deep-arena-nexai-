@@ -446,7 +446,7 @@ def page_billing():
             stripe.api_key = STRIPE_SECRET_KEY
             try:
                 checkout_session = stripe.checkout.Session.create(
-                    payment_method_types=['card'],
+                    allowed_payment_method_types=['card'],
                     line_items=[{
                         'price_data': {
                             'currency': 'gbp' if st.session_state.mode == 'intl' else 'eur',
