@@ -74,8 +74,7 @@ except Exception:
     STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
     BIGBALLS_API_KEY = os.getenv("BIGBALLS_API_KEY", "")
     ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
-    def check_subscription(required_plan_keyword):
-        
+def check_subscription(required_plan_keyword):   
     """التحقق من أن المستخدم يملك اشتراكاً نشطاً"""
     client = get_client()
     try:
