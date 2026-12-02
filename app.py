@@ -492,6 +492,11 @@ def page_billing():
 def page_predictor():
     st.markdown(f"<div class='nx-title'>{t('p1_title')}</div>", unsafe_allow_html=True)
     st.markdown(f"<div class='nx-sub'>{t('p1_sub')}</div>", unsafe_allow_html=True)
+        if not check_subscription("analyst"):
+        st.warning("🔒 This feature requires an Analyst subscription.")
+        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        return
+            
     subscribe_block("analyst_pro", 19.99, 69.90, "nav_p1", "p1_sub")
     st.markdown("<hr/>", unsafe_allow_html=True)
     
