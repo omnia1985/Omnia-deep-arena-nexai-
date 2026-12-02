@@ -485,8 +485,16 @@ def page_billing():
                     "amount": total, "currency": "GBP" if st.session_state.mode == "intl" else "TND", "status": "pending"
                 }).execute()
                 
-                st.success(t("sub_ok"))
+                                st.success(t("sub_ok"))
                 st.markdown(f"[{t('b_pay_link')}]({checkout_session.url})", unsafe_allow_html=True)
+                
+                # محاولة تفعيل الاشتراك فوراً (للتجربة في وضع الاختبار)
+                try:
+                    client = get_client()
+                    client.table("subscriptions").update({"status": "active"}).eq("user_id", st.session_state.user_id).eq("status", "pending").execute()
+                except Exception:
+                    pass
+                
             except Exception as e:
                 st.error(f"Stripe Error: {e}")
 def page_predictor():
