@@ -1011,6 +1011,11 @@ def page_scouts():
         st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
         return
         
+    if not check_subscription("scout"):
+        st.warning("🔒 This feature requires a Scout subscription.")
+        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        return
+        
     subscribe_block("scout_pro", 45.00, 159.90, "plan_scout", "p4_sub")
     st.markdown("<hr/>", unsafe_allow_html=True)
     st.markdown(f"### {t('search')}")
