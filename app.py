@@ -485,7 +485,7 @@ def page_billing():
                     "amount": total, "currency": "GBP" if st.session_state.mode == "intl" else "TND", "status": "pending"
                 }).execute()
                 
-                                st.success(t("sub_ok"))
+                st.success(t("sub_ok"))
                 st.markdown(f"[{t('b_pay_link')}]({checkout_session.url})", unsafe_allow_html=True)
                 
                 # محاولة تفعيل الاشتراك فوراً (للتجربة في وضع الاختبار)
