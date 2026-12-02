@@ -941,6 +941,11 @@ def page_players():
 def page_academies():
     st.markdown(f"<div class='nx-title'>{t('p3_title')}</div>", unsafe_allow_html=True)
     st.markdown(f"<div class='nx-sub'>{t('p3_sub')}</div>", unsafe_allow_html=True)
+        if not check_subscription("scout"):
+        st.warning("🔒 This feature requires a Scout subscription.")
+        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        return
+            
         if not check_subscription("academy"):
         st.warning("🔒 This feature requires an Academy subscription.")
         st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
