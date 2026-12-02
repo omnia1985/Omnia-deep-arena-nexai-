@@ -74,6 +74,27 @@ except Exception:
     STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
     BIGBALLS_API_KEY = os.getenv("BIGBALLS_API_KEY", "")
     ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
+    def check_subscription(required_plan_keyword):
+    """التحقق من أن المستخدم يملك اشتراكاً نشطاً"""
+    client = get_client()
+    try:
+        res = (client.table("subscriptions")
+               .select("plan, status")
+               .eq("user_id", st.session_state.user_id)
+               .eq("status", "active")
+               .execute())
+        plans = res.data or []
+        
+        # إذا كان المستخدم مديراً، يفتح له كل شيء
+        if st.session_state.user_email == "alibejaoui981@gmail.com":
+            return True
+            
+        for p in plans:
+            if required_plan_keyword in p.get("plan", ""):
+                return True
+        return False
+    except Exception:
+        return False
 def get_client() -> Client:
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
         st.error("⚠️ Missing SUPABASE keys in Secrets.")
