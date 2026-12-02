@@ -877,6 +877,11 @@ def _render_jobs(client, analysis_type):
 def page_players():
     st.markdown(f"<div class='nx-title'>{t('p2_title')}</div>", unsafe_allow_html=True)
     st.markdown(f"<div class='nx-sub'>{t('p2_sub')}</div>", unsafe_allow_html=True)
+    if not check_subscription("player"):
+        st.warning("🔒 This feature requires a Player subscription.")
+        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        return
+        
     subscribe_block("player_pro", 25.00, 89.90, "pass_name", "p2_sub")
     st.markdown("<hr/>", unsafe_allow_html=True)
     
