@@ -367,9 +367,9 @@ def auth_page():
 
 def require_auth():
     if st.query_params.get("payment") == "success" and st.query_params.get("uid"):
-    st.session_state.user_id = st.query_params.get("uid")
-    st.query_params.clear()
-    st.rerun()
+        st.session_state.user_id = st.query_params.get("uid")
+        st.query_params.clear()
+        st.rerun()
 
     if not st.session_state.get("user_id"):
         auth_page(); st.stop()
