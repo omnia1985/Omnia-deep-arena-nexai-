@@ -482,8 +482,8 @@ def page_billing():
                         'quantity': 1,
                     }],
                     mode='payment',
-                    success_url=f'https://onrender.com{st.session_state.user_id}',
-                    cancel_url='https://omnia-deep-arena-nexai.onrender.com/', 
+                    success_url=f'https://onrender.com/',
+                    cancel_url=f'https://onrender.com/', 
                 )
                 get_client().table("subscriptions").insert({
                     "user_id": st.session_state.user_id, "plan": plan_string,
