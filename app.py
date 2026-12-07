@@ -8,18 +8,16 @@ import requests
 import numpy as np
 import pandas as pd
 import streamlit as st
-# --- كود التحقق من حالة الدفع ---
-query_params = st.query_params
+# استبدل st.query_params بهذا
+query_params = st.experimental_get_query_params()
 
-if "success" in query_params and query_params["success"] == "true":
+if "success" in query_params and query_params["success"] == ["true"]:
     st.success("🎉 تم تفعيل اشتراكك بنجاح! شكراً لك.")
-    # هذا السطر يمسح الكلمة من الرابط ليبقى الرابط نظيفاً
-    st.query_params.clear()
+    st.experimental_set_query_params() # لمسح المعاملات
 
-if "canceled" in query_params and query_params["canceled"] == "true":
+if "canceled" in query_params and query_params["canceled"] == ["true"]:
     st.warning("⚠️ تم إلغاء عملية الدفع.")
-    st.query_params.clear()
-# --------------------------------
+    st.experimental_set_query_params()
 import streamlit.components.v1 as components
 import stripe
 from dotenv import load_dotenv
