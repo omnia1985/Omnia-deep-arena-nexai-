@@ -8,20 +8,6 @@ import requests
 import numpy as np
 import pandas as pd
 import streamlit as st
-import streamlit as st
-
-# --- كود التحقق من حالة الدفع (الطريقة الصحيحة والحديثة) ---
-query_params = st.query_params
-
-if query_params.get("success") == "true":
-    st.success("🎉 تم تفعيل اشتراكك بنجاح! شكراً لك.")
-    # مسح المعاملات من الرابط ليبقى نظيفاً
-    st.query_params.clear()
-
-elif query_params.get("canceled") == "true":
-    st.warning("⚠️ تم إلغاء عملية الدفع.")
-    st.query_params.clear()
-# ---------------------------------------------------------
 import streamlit.components.v1 as components
 import stripe
 from dotenv import load_dotenv
