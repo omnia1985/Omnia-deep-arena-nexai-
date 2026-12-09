@@ -528,25 +528,28 @@ def page_predictor():
     
     st.markdown("### 📑 Weekly Premium Insights (Document)")
     if is_admin:
-        st.info("👑 Admin Area: Upload the WEEKLY PICKS document here.")
-        uploaded_doc = st.file_uploader("Upload WEEKLY PICKS (PDF or Image)", type=["pdf", "png", "jpg", "jpeg"])
-        if uploaded_doc is not None:
-            if st.button("Upload Document for Subscribers"):
-                if st.button("Upload Document for Subscribers"):
-    # --- أضف هذا السطر هنا ---
-    st.write("المجلدات التي يراها التطبيق:", client.storage.list_buckets())
-    # -------------------------
-    try:
-        ext = uploaded_doc.name.split('.')[-1].lower()
-        # ... باقي الكود ...
-                try:
-                    ext = uploaded_doc.name.split('.')[-1].lower()
-                    file_path = f"latest_picks.{ext}"
-                    bytes_data = uploaded_doc.getvalue()
-                    client.storage.from_("WEEKLY_PICKS").upload(path=file_path, file=bytes_data, file_options={"content-type": uploaded_doc.type, "upsert": "true"})
-                    st.success("Document uploaded successfully! Subscribers can now download it.")
-                except Exception as e:
-                    st.error(f"Upload failed: {e}")
+    st.info("👑 Admin Area: Upload the WEEKLY PICKS document here.")
+    uploaded_doc = st.file_uploader("Upload WEEKLY PICKS (PDF or Image)")
+    
+    if uploaded_doc is not None:
+        if st.button("Upload Document for Subscribers"):
+            # سطر التشخيص
+            st.write("المجلدات التي يراها التطبيق:", client.storage.list_buckets())
+            
+            try:
+                ext = uploaded_doc.name.split('.')[-1].lower()
+                file_path = f"latest_picks.{ext}"
+                bytes_data = uploaded_doc.getvalue()
+                
+                client.storage.from_("WEEKLY_PICKS").upload(
+                    path=file_path,
+                    file=bytes_data,
+                    file_options={"content-type": uploaded_doc.type, "upsert": "true"}
+                )
+                
+                st.success("Document uploaded successfully! Subscribers can now download it.")
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
     else:
         st.markdown("""
         <div class='nx-card' style='border-left:4px solid #f59e0b;'>
