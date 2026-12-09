@@ -519,7 +519,7 @@ def page_predictor():
         st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
         return
             
-    subscribe_block("analyst_pro", 19.99, 69.90, "nav_p1", "p1_sub")
+    st.success(t("sub_ok"))
     st.markdown("<hr/>", unsafe_allow_html=True)
     
     # --- 1. قسم وثيقة التكهنات الأسبوعية (VIP) ---
