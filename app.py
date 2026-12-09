@@ -532,6 +532,13 @@ def page_predictor():
         uploaded_doc = st.file_uploader("Upload WEEKLY PICKS (PDF or Image)", type=["pdf", "png", "jpg", "jpeg"])
         if uploaded_doc is not None:
             if st.button("Upload Document for Subscribers"):
+                if st.button("Upload Document for Subscribers"):
+    # --- أضف هذا السطر هنا ---
+    st.write("المجلدات التي يراها التطبيق:", client.storage.list_buckets())
+    # -------------------------
+    try:
+        ext = uploaded_doc.name.split('.')[-1].lower()
+        # ... باقي الكود ...
                 try:
                     ext = uploaded_doc.name.split('.')[-1].lower()
                     file_path = f"latest_picks.{ext}"
