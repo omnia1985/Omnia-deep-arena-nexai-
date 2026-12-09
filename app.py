@@ -75,23 +75,26 @@ except Exception:
     BIGBALLS_API_KEY = os.getenv("BIGBALLS_API_KEY", "")
     ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
 def check_subscription(required_plan_keyword):
-    """التحقق من أن المستخدم يملك اشتراكاً نشطاً"""
     client = get_client()
     try:
-        res = (client.table("subscriptions")
-               .select("plan, status")
-               .eq("user_id", st.session_state.user_id)
-               .eq("status", "active")
-               .execute())
+        # 1. جلب جميع الاشتراكات (بما أن الحماية معطلة، سيراها كلها)
+        res = client.table("subscriptions").select("plan, status").execute()
         plans = res.data or []
         
-        # إذا كان المستخدم مديراً، يفتح له كل شيء
-        if st.session_state.user_email == "alibejaoui981@gmail.com":
+        # 2. فتح الموقع للمدير دائماً
+        user_email = st.session_state.get('user_email', '')
+        if user_email == "alibejaoui981@gmail.com":
             return True
             
+        # 3. البحث عن الخطة المطلوبة في البيانات
         for p in plans:
-            if required_plan_keyword in p.get("plan", ""):
+            plan_name = str(p.get("plan", "")).lower()
+            status = str(p.get("status", "")).lower()
+            
+            # إذا كانت الخطة تطابق الكلمة المطلوبة وحالتها active
+            if required_plan_keyword.lower() in plan_name and status == "active":
                 return True
+                
         return False
     except Exception:
         return False
