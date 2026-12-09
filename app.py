@@ -78,31 +78,25 @@ except Exception:
 def check_subscription(required_plan_keyword):
     client = get_client()
     try:
-        # 1. جلب جميع الاشتراكات
-        res = client.table("subscriptions").select("plan, status").execute()
+        # بما أن الحماية مفعلة، هذا الاستعلام سيجلب فقط اشتراكات المستخدم الحالي
+        res = client.table("subscriptions").select("plan, status").eq("status", "active").execute()
         plans = res.data or []
         
-        # --- هذا هو السطر الجديد الذي سيظهر لنا البيانات على الشاشة ---
-        
-        # -------------------------------------------------------------
-        
-        # 2. فتح الموقع للمدير دائماً
+        # فتح الموقع للمدير دائماً
         user_email = st.session_state.get('user_email', '')
         if user_email == "alibejaoui981@gmail.com":
             return True
             
-        # 3. البحث عن الخطة المطلوبة
+        # البحث عن الخطة المطلوبة
         for p in plans:
             plan_name = str(p.get("plan", "")).lower()
-            status = str(p.get("status", "")).lower()
-            
-            if required_plan_keyword.lower() in plan_name and status == "active":
+            if required_plan_keyword.lower() in plan_name:
                 return True
                 
         return False
     except Exception as e:
-        # هذا السطر سيظهر لنا إذا كان هناك خطأ في الاتصال بـ Supabase
-        st.write("❌ حدث خطأ في الاتصال:", e)
+        # في حال حدوث خطأ، نطبعه لكي نعرفه (ولكنه لن يظهر للمستخدم العادي)
+        print(f"Error checking subscription: {e}")
         return False
 
 def get_client() -> Client:
