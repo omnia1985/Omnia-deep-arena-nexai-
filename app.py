@@ -536,7 +536,7 @@ def page_predictor():
                     ext = uploaded_doc.name.split('.')[-1].lower()
                     file_path = f"latest_picks.{ext}"
                     bytes_data = uploaded_doc.getvalue()
-                    client.storage.from_("Weekly_picks").upload(path=file_path, file=bytes_data, file_options={"content-type": uploaded_doc.type, "upsert": "true"})
+                    client.storage.from_("WEEKLY_PICKS").upload(path=file_path, file=bytes_data, file_options={"content-type": uploaded_doc.type, "upsert": "true"})
                     st.success("Document uploaded successfully! Subscribers can now download it.")
                 except Exception as e:
                     st.error(f"Upload failed: {e}")
