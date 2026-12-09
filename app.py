@@ -133,7 +133,7 @@ T = {
     "nav_p5": T6("Live & On-Site Ops","الفيديو والعمليات","Live & Terrain","Vivo y Terreno","Live & Campo","Live & Vor-Ort"),
     "per_month": T6("/ month","/ شهر","/ mois","/ mes","/ mese","/ Monat"),
     "subscribe": T6("Subscribe Now","اشترك الآن","S'abonner","Suscribirse","Abbonati","Abonnieren"),
-    "sub_ok": T6("Request sent. Pending approval.","تم إرسال الطلب.","Demande envoyée.","Solicitud enviada.","Richiesta inviata.","Anfrage gesendet."),
+    "sub_ok": T6("✅ Subscription active and successful", "✅ اشتراكك مفعل وناجح", "✅ Abonnement actif et réussi", "✅ Suscripción activa y exitosa", "✅ Abbonamento attivo e di successo", "✅ Abonnement aktiv und erfolgreich"),
     "monetization": T6("Monetization","الاشتراك","Monétisation","Monetización","Monetizzazione","Monetarisierung"),
     "login_title": T6("Sign In","تسجيل الدخول","Connexion","Iniciar Sesión","Accedi","Anmelden"),
     "signup_title":T6("Create Account","إنشاء حساب","Créer un compte","Crear Cuenta","Crea Account","Konto erstellen"),
