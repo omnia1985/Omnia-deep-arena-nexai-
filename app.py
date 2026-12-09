@@ -74,31 +74,36 @@ except Exception:
     STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
     BIGBALLS_API_KEY = os.getenv("BIGBALLS_API_KEY", "")
     ODDS_API_KEY = os.getenv("ODDS_API_KEY", "")
+
 def check_subscription(required_plan_keyword):
     client = get_client()
     try:
-        # 1. جلب جميع الاشتراكات (بما أن الحماية معطلة، سيراها كلها)
+        # 1. جلب جميع الاشتراكات
         res = client.table("subscriptions").select("plan, status").execute()
         plans = res.data or []
+        
+        # --- هذا هو السطر الجديد الذي سيظهر لنا البيانات على الشاشة ---
+        st.write("🔍 البيانات القادمة من سيباباز:", plans) 
+        # -------------------------------------------------------------
         
         # 2. فتح الموقع للمدير دائماً
         user_email = st.session_state.get('user_email', '')
         if user_email == "alibejaoui981@gmail.com":
             return True
             
-        # 3. البحث عن الخطة المطلوبة في البيانات
+        # 3. البحث عن الخطة المطلوبة
         for p in plans:
             plan_name = str(p.get("plan", "")).lower()
             status = str(p.get("status", "")).lower()
             
-            # إذا كانت الخطة تطابق الكلمة المطلوبة وحالتها active
             if required_plan_keyword.lower() in plan_name and status == "active":
                 return True
                 
         return False
-    except Exception:
+    except Exception as e:
+        # هذا السطر سيظهر لنا إذا كان هناك خطأ في الاتصال بـ Supabase
+        st.write("❌ حدث خطأ في الاتصال:", e)
         return False
-
 
 def get_client() -> Client:
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
