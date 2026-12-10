@@ -547,7 +547,8 @@ def page_predictor():
                     st.success("Document uploaded successfully!")
                 except Exception as e:
                     st.error(f"Upload failed: {e}")
-     st.markdown("""
+
+            st.markdown("""
     <div class='nx-card' style='border-left:4px solid #f59e0b;'>
         <div class='nx-card-title' style='color:#f59e0b;'>Premium Insights</div>
         <div class='nx-card-body'>Download our expert's Weekly picks and analysis to get a complete overview before you place your bets.</div>
