@@ -547,16 +547,30 @@ def page_predictor():
                     st.success("Document uploaded successfully!")
                 except Exception as e:
                     st.error(f"Upload failed: {e}")
-    else:
-        st.markdown("""
-        <div class='nx-card' style='border-left:4px solid #f59e0b;'>
-            <div class='nx-card-title' style='color:#f59e0b;'>Premium Insights</div>
-            <div class='nx-card-body'>Download our expert's Weekly picks and analysis to get a complete overview before you place your bets.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        try:
-            res = client.storage.from_("Weekly_picks").get_public_url("latest_picks.png")
-            st.markdown(f"[⬇️ Download Latest Weekly picks(PDF)]({res})", unsafe_allow_html=True)
+     st.markdown("""
+    <div class='nx-card' style='border-left:4px solid #f59e0b;'>
+        <div class='nx-card-title' style='color:#f59e0b;'>Premium Insights</div>
+        <div class='nx-card-body'>Download our expert's Weekly picks and analysis to get a complete overview before you place your bets.</div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    try:
+        files = client.storage.from_("Weekly_picks").list()
+        if files:
+            latest_file = files[0]['name']
+            res = client.storage.from_("Weekly_picks").get_public_url(latest_file)
+            file_ext = latest_file.split('.')[-1].upper()
+            
+            st.markdown(f"[📥 Download Latest Weekly Picks ({file_ext})]({res})", unsafe_allow_html=True)
+            
+            if file_ext in ['MP4', 'WEBM']:
+                st.video(res)
+        else:
+            st.info("The document is currently being updated. Check back soon.")
+    except Exception as e:
+        st.error(f"Error loading file: {e}")
+            
+        
         except Exception:
             st.warning("Weekly predictions document is currently being updated. Check back soon!")
             
