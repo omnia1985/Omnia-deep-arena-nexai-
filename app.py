@@ -525,7 +525,7 @@ def page_predictor():
     # --- 1. قسم وثيقة التكهنات الأسبوعية (VIP) ---
     client = get_client()
     is_admin = (st.session_state.user_email == "alibejaoui981@gmail.com")
-        st.markdown("### 📄 Weekly Premium Insights (Document)")
+    st.markdown("### 📄 Weekly Premium Insights (Document)")
     if is_admin:
         st.info("👑 Admin Area: Upload the document here.")
         uploaded_doc = st.file_uploader("Upload PDF or Image")
