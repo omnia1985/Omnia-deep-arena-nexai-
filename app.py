@@ -528,8 +528,8 @@ def page_predictor():
     
     st.markdown("### 📑 Weekly Premium Insights (Document)")
     if is_admin:
-    st.info("👑 Admin Area: Upload the WEEKLY PICKS document here.")
-    uploaded_doc = st.file_uploader("Upload WEEKLY PICKS (PDF or Image)")
+       st.info("👑 Admin Area: Upload the WEEKLY PICKS document here.")
+       uploaded_doc = st.file_uploader("Upload WEEKLY PICKS (PDF or Image)")
     
     if uploaded_doc is not None:
         if st.button("Upload Document for Subscribers"):
