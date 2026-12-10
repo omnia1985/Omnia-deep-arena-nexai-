@@ -570,10 +570,7 @@ def page_predictor():
             st.info("The document is currently being updated. Check back soon.")
     except Exception as e:
         st.error(f"Error loading file: {e}")
-            
-        
-        except Exception:
-            st.warning("Weekly predictions document is currently being updated. Check back soon!")
+       
             
     st.markdown("<hr/>", unsafe_allow_html=True)
 
