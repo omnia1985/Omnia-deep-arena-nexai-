@@ -555,7 +555,7 @@ def page_predictor():
         </div>
         """, unsafe_allow_html=True)
         try:
-            res = client.storage.from_("Weekly_picks").get_public_url("latest_picks.pdf")
+            res = client.storage.from_("Weekly_picks").get_public_url("latest_picks.png")
             st.markdown(f"[⬇️ Download Latest Weekly picks(PDF)]({res})", unsafe_allow_html=True)
         except Exception:
             st.warning("Weekly predictions document is currently being updated. Check back soon!")
