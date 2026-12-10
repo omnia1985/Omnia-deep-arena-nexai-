@@ -532,13 +532,13 @@ def page_predictor():
         
         if uploaded_doc is not None:
             if st.button("Upload Document for Subscribers"):
-                st.write("المجلدات المتاحة:", client.storage.list_buckets())
+                
                 try:
                     ext = uploaded_doc.name.split('.')[-1].lower()
                     file_path = f"latest_picks.{ext}"
                     bytes_data = uploaded_doc.getvalue()
                     
-                    client.storage.from_("WEEKLY_PICKS").upload(
+                    client.storage.from_("Weekly_picks").upload(
                         path=file_path,
                         file=bytes_data,
                         file_options={"content-type": uploaded_doc.type, "upsert": "true"}
@@ -551,12 +551,12 @@ def page_predictor():
         st.markdown("""
         <div class='nx-card' style='border-left:4px solid #f59e0b;'>
             <div class='nx-card-title' style='color:#f59e0b;'>Premium Insights</div>
-            <div class='nx-card-body'>Download our expert's WEEKLY PICKS and analysis to get a complete overview before you place your bets.</div>
+            <div class='nx-card-body'>Download our expert's Weekly picks and analysis to get a complete overview before you place your bets.</div>
         </div>
         """, unsafe_allow_html=True)
         try:
-            res = client.storage.from_("WEEKLY_PICKS").get_public_url("latest_PICKS.pdf")
-            st.markdown(f"[⬇️ Download Latest WEEKLY PICKS (PDF)]({res})", unsafe_allow_html=True)
+            res = client.storage.from_("Weekly_picks").get_public_url("latest_picks.pdf")
+            st.markdown(f"[⬇️ Download Latest Weekly picks(PDF)]({res})", unsafe_allow_html=True)
         except Exception:
             st.warning("Weekly predictions document is currently being updated. Check back soon!")
             
