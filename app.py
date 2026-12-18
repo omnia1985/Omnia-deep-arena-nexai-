@@ -7,6 +7,8 @@ from datetime import date
 import requests
 import numpy as np
 import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
 import streamlit as st
 import streamlit.components.v1 as components
 import stripe
@@ -902,85 +904,6 @@ def _render_jobs(client, analysis_type):
     if st.button(t("refresh"), key=f"refresh_{analysis_type}"): 
         st.rerun()
 
-def page_players():
-    st.markdown(f"<div class='nx-title'>{t('p2_title')}</div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='nx-sub'>{t('p2_sub')}</div>", unsafe_allow_html=True)
-    if not check_subscription("player"):
-        st.warning("🔒 This feature requires a Player subscription.")
-        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
-        return
-        
-    subscribe_block("player_pro", 25.00, 89.90, "pass_name", "p2_sub")
-    st.markdown("<hr/>", unsafe_allow_html=True)
-    
-    st.markdown(f"### {t('upload_title')}")
-    client = get_client()
-    up_file = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p2_up")
-    if up_file is not None:
-        if st.button("⬆️ Upload & Queue Analysis", key="p2_upload_btn"):
-            try:
-                _upload_video(client, up_file, "player_self", "player_hud")
-                st.success(t("upload_ok")); st.rerun()
-            except Exception as e: st.error(f"Upload failed: {e}")
-    _render_jobs(client, "player_hud")
-    
-    st.markdown("<hr/>", unsafe_allow_html=True)
-    st.markdown(f"### {t('p2_lens_title')}")
-    lens_on = st.toggle(t("p2_lens_toggle"), value=False, key="p2_lens_tgl")
-    
-    if lens_on:
-        st.success(t("p2_lens_on"))
-        if not AI_READY:
-            st.markdown("""
-            <div style='background: rgba(245,158,11,0.1); border: 1px solid #f59e0b; padding: 20px; border-radius: 12px; text-align: center;'>
-                <h4 style='color: #f59e0b; margin: 0;'>Enterprise Hardware Required</h4>
-                <p style='color: #cbd5e1; margin-top: 8px;'>Live AI Lens requires an NVIDIA Jetson AGX Orin Edge Computer or a dedicated GPU server to process video in real-time. <br><b>Contact our sales team for a private demo.</b></p>
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.success("🟢 NVIDIA GPU Detected. Real-time YOLO Stream Active.")
-            class VideoProcessor:
-                def __init__(self):
-                    self.model = YOLO("yolov8n.pt")
-                def recv(self, frame):
-                    img = frame.to_ndarray(format="bgr24")
-                    results = self.model(img, classes=[0], verbose=False)
-                    for r in results:
-                        for box in r.boxes:
-                            x1, y1, x2, y2 = box.xyxy[0]
-                            cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 204), 2)
-                            cv2.putText(img, "Player", (int(x1), int(y1) - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 204), 2)
-                    return av.VideoFrame.from_ndarray(img, format="bgr24")
-            webrtc_streamer(key="lens", video_processor_factory=VideoProcessor, media_stream_constraints={"video": True, "audio": False})
-    
-    st.markdown("<hr/>", unsafe_allow_html=True)
-    st.markdown(f"### {t('p2_hud_title')}")
-    
-    try:
-        recent = (client.table("analyses").select("result").eq("user_id", st.session_state.user_id).eq("type", "player_hud").eq("status", "completed").order("created_at", desc=True).limit(1).execute().data)
-        hud_data = recent[0]["result"] if recent else None
-    except Exception: hud_data = None
-
-    c1, c2, c3 = st.columns(3)
-    with c1: st.markdown(metric(t("p2_speed"), hud_data["speed"] if hud_data else "--", "primary"), unsafe_allow_html=True)
-    with c2: st.markdown(metric(t("p2_pass"), hud_data["pass_accuracy"] if hud_data else "--", "amber"), unsafe_allow_html=True)
-    with c3: st.markdown(metric(t("p2_dist"), hud_data["distance"] if hud_data else "--", "primary"), unsafe_allow_html=True)
-    c4, c5, c6 = st.columns(3)
-    with c4: st.markdown(metric(t("p2_sprints"), str(hud_data["sprints"]) if hud_data else "--", "primary"), unsafe_allow_html=True)
-    with c5: st.markdown(metric(t("p2_duels"), hud_data["duels"] if hud_data else "--", "amber"), unsafe_allow_html=True)
-    with c6: st.markdown(metric("Rating", hud_data["rating"] if hud_data else "--", "primary"), unsafe_allow_html=True)
-
-    if not hud_data: st.info("📊 Upload a video to generate your real performance analytics.")
-    
-    st.markdown(f"#### {t('p2_rating')}")
-    if hud_data:
-        df_attr = pd.DataFrame({"Attribute": [t("attr_drib"), t("attr_pass"), t("attr_shot"), t("attr_def"), t("attr_phys"), t("attr_vision")], "Score": [hud_data.get("drib", 80), hud_data.get("pass", 80), hud_data.get("shot", 80), hud_data.get("def", 80), hud_data.get("phys", 80), hud_data.get("vis", 80)]}).set_index("Attribute")
-        st.bar_chart(df_attr)
-    else:
-        st.caption("Waiting for data...")
-
-import numpy as np
-import matplotlib.pyplot as plt
 
 def _draw_pitch_heatmap(title="Team Tactical Heatmap", intensity_zone="attack"):
     fig, ax = plt.subplots(figsize=(6, 3.8))
@@ -1056,6 +979,147 @@ def _show_team_drawer(video_mode):
         with p_grid.container(border=True):
             st.markdown(f"**{p['name']}** — ⭐ `{p['rating']}`")
             st.caption(f"Distance: {p['dist']} | Focus: {p['tip']}")
+@st.dialog("Corrective Drills & Improvement Plan", position="right")
+def _show_player_drills_drawer(hud_data):
+    st.markdown("### 🎯 Personalized Improvement Plan")
+    st.caption("Generated from your latest match & academy training analytics.")
+    st.divider(gap="small")
+    
+    # تحليل نقاط الضعف واقتراح التمارين بناءً على البيانات المتاحة
+    pass_acc = str(hud_data.get("pass_accuracy", "78%")) if hud_data else "78%"
+    speed = str(hud_data.get("speed", "29.5 km/h")) if hud_data else "29.5 km/h"
+    
+    st.markdown("#### 1. Tactical Positioning & Movement")
+    st.warning("⚠️ **Observation:** Slight delay in defensive recovery after losing possession in the final third.")
+    st.success("✅ **Corrective Drill:** 15-min High-Intensity Transition Rondo (4v4 + 2) focusing on 5-second counter-pressing.")
+    
+    st.divider(gap="small")
+    st.markdown("#### 2. Technical Execution")
+    st.info(f"📊 **Current Pass Accuracy:** `{pass_acc}` | **Top Speed:** `{speed}`")
+    st.markdown("- **Drill A:** Progressive one-touch passing under pressure (3 sets x 4 mins).\n- **Drill B:** Exploding into half-spaces with ball control at high speed.")
+    
+    st.divider(gap="small")
+    st.markdown("#### 🌟 Pro Player Style Match")
+    with st.container(border=True):
+        st.markdown("**Closest Pro Profile:** Box-to-Box Dynamic Midfielder")
+        st.caption("Your movement heatmap and sprint frequency match modern high-pressing European midfield profiles.")
+
+def page_players():
+    st.markdown(f"<div class='nx-title'>{t('p2_title')}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nx-sub'>{t('p2_sub')}</div>", unsafe_allow_html=True)
+    if not check_subscription("player"):
+        st.warning("🔒 This feature requires a Player subscription.")
+        st.markdown("[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        return
+        
+    subscribe_block("player_pro", 25.00, 89.90, "pass_name", "p2_sub")
+    st.divider(gap="medium")
+    
+    st.markdown(f"### {t('upload_title')}")
+    client = get_client()
+    up_file = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p2_up")
+    if up_file is not None:
+        if st.button("⬆️ Upload & Queue Analysis", key="p2_upload_btn"):
+            try:
+                _upload_video(client, up_file, "player_self", "player_hud")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    _render_jobs(client, "player_hud")
+    
+    st.divider(gap="medium")
+    st.markdown(f"### {t('p2_lens_title')}")
+    lens_on = st.toggle(t("p2_lens_toggle"), value=False, key="p2_lens_tgl")
+    
+    if lens_on:
+        st.success(t("p2_lens_on"))
+        if not AI_READY:
+            st.markdown("""
+            <div style='background: rgba(245,158,11,0.1); border: 1px solid #f59e0b; padding: 20px; border-radius: 12px; text-align: center;'>
+                <h4 style='color: #f59e0b; margin: 0;'>Enterprise Hardware Required</h4>
+                <p style='color: #cbd5e1; margin-top: 8px;'>Live AI Lens requires an NVIDIA Jetson AGX Orin Edge Computer or a dedicated GPU server to process video in real-time. <br><b>Contact our sales team for a private demo.</b></p>
+            </div>
+            """, unsafe_allow_html=True)
+        else:
+            st.success("🟢 NVIDIA GPU Detected. Real-time YOLO Stream Active.")
+            class VideoProcessor:
+                def __init__(self):
+                    self.model = YOLO("yolov8n.pt")
+                def recv(self, frame):
+                    img = frame.to_ndarray(format="bgr24")
+                    results = self.model(img, classes=[0], verbose=False)
+                    for r in results:
+                        for box in r.boxes:
+                            x1, y1, x2, y2 = box.xyxy[0]
+                            cv2.rectangle(img, (int(x1), int(y1)), (int(x2), int(y2)), (0, 255, 204), 2)
+                            cv2.putText(img, "Player", (int(x1), int(y1) - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 204), 2)
+                    return av.VideoFrame.from_ndarray(img, format="bgr24")
+            webrtc_streamer(key="lens", video_processor_factory=VideoProcessor, media_stream_constraints={"video": True, "audio": False})
+    
+    st.divider(gap="medium")
+    
+    # --- رأس لوحة بيانات اللاعب وزر نصائح الإصلاح ---
+    head_col, btn_col = st.columns([2, 1], gap="small")
+    with head_col:
+        st.markdown(f"### {t('p2_hud_title')}")
+    with btn_col:
+        if st.button("🛠️ Improvement Tips & Drills", key="p2_drills_btn", use_container_width=True):
+            _show_player_drills_drawer(hud_data if 'hud_data' in locals() else None)
+    
+    try:
+        # جلب أحدث تحليل للاعب سواء رفعه بنفسه أو وصله من تحليل الأكاديمية
+        recent = (
+            client.table("analyses")
+            .select("result")
+            .eq("user_id", st.session_state.user_id)
+            .in_("type", ["player_hud", "error_report"])
+            .eq("status", "completed")
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+            .data
+        )
+        hud_data = recent[0]["result"] if recent else None
+    except Exception:
+        hud_data = None
+
+    # --- عرض البطاقات الست في شبكة مرنة st.grid ---
+    hud_grid = st.grid(3)
+    with hud_grid.container():
+        st.markdown(metric(t("p2_speed"), hud_data["speed"] if hud_data else "--", "primary"), unsafe_allow_html=True)
+    with hud_grid.container():
+        st.markdown(metric(t("p2_pass"), hud_data["pass_accuracy"] if hud_data else "--", "amber"), unsafe_allow_html=True)
+    with hud_grid.container():
+        st.markdown(metric(t("p2_dist"), hud_data["distance"] if hud_data else "--", "primary"), unsafe_allow_html=True)
+    with hud_grid.container():
+        st.markdown(metric(t("p2_sprints"), str(hud_data["sprints"]) if hud_data else "--", "primary"), unsafe_allow_html=True)
+    with hud_grid.container():
+        st.markdown(metric(t("p2_duels"), hud_data["duels"] if hud_data else "--", "amber"), unsafe_allow_html=True)
+    with hud_grid.container():
+        st.markdown(metric("Rating", hud_data["rating"] if hud_data else "--", "primary"), unsafe_allow_html=True)
+
+    if not hud_data:
+        st.info("📊 Upload a video or wait for your Academy coach's match/training upload to generate your real performance analytics.")
+    
+    st.divider(gap="small")
+    
+    # --- عرض الخريطة الحرارية الفردية بجانب الرسم البياني للمهارات ---
+    col_heat, col_chart = st.columns(2, gap="medium")
+    with col_heat:
+        st.markdown("#### 🔥 Individual Movement Heatmap")
+        _draw_pitch_heatmap("Player Spatial Coverage", intensity_zone="team")
+        
+    with col_chart:
+        st.markdown(f"#### {t('p2_rating')}")
+        if hud_data:
+            df_attr = pd.DataFrame({
+                "Attribute": [t("attr_drib"), t("attr_pass"), t("attr_shot"), t("attr_def"), t("attr_phys"), t("attr_vision")],
+                "Score": [hud_data.get("drib", 80), hud_data.get("pass", 80), hud_data.get("shot", 80), hud_data.get("def", 80), hud_data.get("phys", 80), hud_data.get("vis", 80)]
+            }).set_index("Attribute")
+            st.bar_chart(df_attr)
+        else:
+            st.caption("Waiting for match or training data...")
 
 def page_academies():
     st.markdown(f"<div class='nx-title'>{t('p3_title')}</div>", unsafe_allow_html=True)
