@@ -9,3 +9,4 @@ stripe>=8.0.0
 Flask>=3.0.0
 opencv-python-headless
 ultralytics
+matplotlib
