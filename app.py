@@ -905,28 +905,36 @@ def _render_jobs(client, analysis_type):
 
 
 def _draw_pitch_heatmap(title="Team Tactical Heatmap", intensity_zone="attack"):
-    fig, ax = plt.subplots(figsize=(6, 3.8))
-    fig.patch.set_facecolor("#0f172a")
-    ax.set_facecolor("#1e293b")
+    from scipy.ndimage import gaussian_filter
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig.patch.set_facecolor("#090d16")
+    ax.set_facecolor("#0b192c")
     
-    # رسم حدود الملعب
-    ax.plot([0, 100, 100, 0, 0], [0, 0, 65, 65, 0], color="#94a3b8", lw=1.5)
-    ax.plot([50, 50], [0, 65], color="#94a3b8", lw=1.2)
-    circle = plt.Circle((50, 32.5), 9.15, color="#94a3b8", fill=False, lw=1.2)
-    ax.add_patch(circle)
-    
-    # توليد بيانات الخريطة الحرارية
+    # توليد بيانات ناعمة ومتدرجة بدل المربعات الخشنة
     np.random.seed(42 if intensity_zone == "team" else 99)
-    x = np.random.normal(62 if intensity_zone == "team" else 42, 16, 400)
-    y = np.random.normal(32.5, 14, 400)
-    x = np.clip(x, 2, 98)
-    y = np.clip(y, 2, 63)
+    heatmap = np.zeros((65, 100))
+    for _ in range(18):
+        cx = int(np.clip(np.random.normal(64 if intensity_zone == "team" else 40, 15), 8, 92))
+        cy = int(np.clip(np.random.normal(32.5, 13), 8, 57))
+        heatmap[cy, cx] += np.random.uniform(3, 8)
+    heatmap = gaussian_filter(heatmap, sigma=4.5)
     
-    ax.hist2d(x, y, bins=[20, 14], range=[[0, 100], [0, 65]], cmap="YlOrRd", alpha=0.65)
-    ax.set_title(title, color="white", fontsize=11, pad=8)
+    # رسم الخريطة الحرارية المتوهجة بتدرج ناعم
+    ax.imshow(heatmap, extent=[0, 100, 0, 65], origin="lower", cmap="turbo", alpha=0.82, aspect="auto")
+    
+    # رسم خطوط الملعب الاحترافية فوق الخريطة
+    line_color = "#e2e8f0"
+    ax.plot([0, 100, 100, 0, 0], [0, 0, 65, 65, 0], color=line_color, lw=1.8)
+    ax.plot([50, 50], [0, 65], color=line_color, lw=1.4)
+    ax.add_patch(plt.Circle((50, 32.5), 9.15, color=line_color, fill=False, lw=1.4))
+    ax.add_patch(plt.Rectangle((0, 13.84), 16.5, 37.32, color=line_color, fill=False, lw=1.4))
+    ax.add_patch(plt.Rectangle((83.5, 13.84), 16.5, 37.32, color=line_color, fill=False, lw=1.4))
+    
+    ax.set_title(title, color="#38bdf8", fontsize=12, fontweight="bold", pad=10)
     ax.axis("off")
     st.pyplot(fig, use_container_width=True)
     plt.close(fig)
+
 
 @st.dialog("Opponent Tactical Analysis & Counter-Plan", position="right")
 def _show_opponent_drawer():
