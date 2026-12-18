@@ -7,7 +7,6 @@ from datetime import date
 import requests
 import numpy as np
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
 import streamlit as st
 import streamlit.components.v1 as components
