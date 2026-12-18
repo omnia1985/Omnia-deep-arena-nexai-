@@ -260,6 +260,13 @@ T = {
     "b_total": T6("Total Monthly Price","السعر الإجمالي","Prix total","Precio total","Prezzo totale","Gesamtpreis"),
     "b_confirm": T6("Proceed to Secure Payment","الانتقال للدفع الآمن","Passer au paiement sécurisé","Pasar al pago seguro","Vai al pagamento sicuro","Weiter zur sicheren Zahlung"),
     "b_pay_link": T6("Click here to pay securely with Stripe","اضغط هنا للدفع بأمان عبر Stripe","Cliquez ici pour payer avec Stripe","Haga clic aquí para pagar con Stripe","Clicca qui per pagare con Stripe","Klicken Sie hier für sichere Zahlung"),
+         "session_type": T6("Select Session Type:", "اختر نوع الجلسة:", "Sélectionner le type de séance :", "Seleccione tipo de sesión:", "Seleziona tipo di sessione:", "Sitzungstyp wählen:"),
+    "sess_match": T6("Official Match Analysis", "تحليل مباراة رسمية", "Analyse de match officiel", "Análisis de partido oficial", "Analisi partita ufficiale", "Offizielle Spielanalyse"),
+    "sess_train": T6("Training Session Analysis", "تحليل حصة تدريبية", "Analyse de séance d'entraînement", "Análisis de entrenamiento", "Analisi allenamento", "Trainingseinheits-Analyse"),
+    "view_opp_plan": T6("🔍 View Opponent Heatmap & Plan", "🔍 عرض الخريطة الحرارية وخطة الخصم", "🔍 Voir carte thermique & plan adverse", "🔍 Ver mapa de calor y plan rival", "🔍 Vedi heatmap e piano avversario", "🔍 Gegner-Heatmap & Plan ansehen"),
+    "view_team_hub": T6("📊 View Team Heatmap & Player Data", "📊 عرض الخريطة الحرارية وبيانات الفريق", "📊 Voir carte thermique & données équipe", "📊 Ver mapa de calor y datos equipo", "📊 Vedi heatmap e dati squadra", "📊 Team-Heatmap & Spielerdaten"),
+    "drills_btn": T6("🛠️ Improvement Tips & Drills", "🛠️ نصائح الإصلاح والتمارين", "🛠️ Conseils & exercices correctifs", "🛠️ Consejos y ejercicios", "🛠️ Consigli ed esercizi", "🛠️ Tipps & Korrekturübungen"),
+    "heatmap_indiv": T6("🔥 Individual Movement Heatmap", "🔥 الخريطة الحرارية لتحركات اللاعب", "🔥 Carte thermique individuelle", "🔥 Mapa de calor individual", "🔥 Heatmap movimento individuale", "🔥 Individuelle Bewegungs-Heatmap"),
 }
 
 def t(key):
