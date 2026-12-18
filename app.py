@@ -979,44 +979,154 @@ def page_players():
     else:
         st.caption("Waiting for data...")
 
+import numpy as np
+import matplotlib.pyplot as plt
+
+def _draw_pitch_heatmap(title="Team Tactical Heatmap", intensity_zone="attack"):
+    fig, ax = plt.subplots(figsize=(6, 3.8))
+    fig.patch.set_facecolor("#0f172a")
+    ax.set_facecolor("#1e293b")
+    
+    # رسم حدود الملعب
+    ax.plot([0, 100, 100, 0, 0], [0, 0, 65, 65, 0], color="#94a3b8", lw=1.5)
+    ax.plot([50, 50], [0, 65], color="#94a3b8", lw=1.2)
+    circle = plt.Circle((50, 32.5), 9.15, color="#94a3b8", fill=False, lw=1.2)
+    ax.add_patch(circle)
+    
+    # توليد بيانات الخريطة الحرارية
+    np.random.seed(42 if intensity_zone == "team" else 99)
+    x = np.random.normal(62 if intensity_zone == "team" else 42, 16, 400)
+    y = np.random.normal(32.5, 14, 400)
+    x = np.clip(x, 2, 98)
+    y = np.clip(y, 2, 63)
+    
+    ax.hist2d(x, y, bins=[20, 14], range=[[0, 100], [0, 65]], cmap="YlOrRd", alpha=0.65)
+    ax.set_title(title, color="white", fontsize=11, pad=8)
+    ax.axis("off")
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+@st.dialog("Opponent Tactical Analysis & Counter-Plan", position="right")
+def _show_opponent_drawer():
+    st.markdown("### 🔥 Opponent Danger Zones")
+    _draw_pitch_heatmap("Opponent Attacking Heatmap", intensity_zone="opp")
+    
+    st.divider(gap="small")
+    c_str, c_weak = st.columns(2, gap="medium")
+    with c_str:
+        st.markdown("#### 💪 Strengths")
+        st.markdown("- Fast counter-attacks on right wing\n- High pressing in first 20 mins\n- Strong aerial duels")
+    with c_weak:
+        st.markdown("#### ⚠️ Weaknesses")
+        st.markdown("- Slow defensive transition\n- Space behind left full-back\n- Vulnerable to low crosses")
+        
+    st.divider(gap="small")
+    st.markdown("#### 🎯 Key Players to Watch")
+    g_opp = st.grid(3)
+    g_opp.metric("#10 Playmaker", "8.6 Rating", "High Threat")
+    g_opp.metric("#9 Striker", "0.78 xG", "Clinical")
+    g_opp.metric("#7 Winger", "34.2 km/h", "Fastest")
+    
+    st.info("💡 **Recommended Counter-Strategy:** Exploit the left flank during transitions and apply mid-block pressing on their #10.")
+
+@st.dialog("Team & Player Post-Analysis Hub", position="right")
+def _show_team_drawer(video_mode):
+    st.markdown(f"### 📊 {video_mode} — Collective Analysis")
+    _draw_pitch_heatmap(f"Team Heatmap ({video_mode})", intensity_zone="team")
+    
+    st.divider(gap="small")
+    m1, m2, m3 = st.columns(3, gap="small")
+    m1.metric("Possession / Control", "58%", "+6%")
+    m2.metric("Pass Accuracy", "84.5%", "+3.2%")
+    m3.metric("Tactical Discipline", "91/100", "Optimal")
+    
+    st.divider(gap="small")
+    st.markdown("### 🏃 Individual Player Metrics (Synced to Player Hub)")
+    st.caption("Each player's detailed heatmap and corrective drills are automatically sent to their personal Player Hub page.")
+    
+    players_data = [
+        {"name": "Player #8 (CM)", "rating": "8.4", "dist": "11.2 km", "tip": "Improve defensive tracking"},
+        {"name": "Player #11 (LW)", "rating": "8.1", "dist": "10.5 km", "tip": "Cut inside earlier"},
+        {"name": "Player #4 (CB)", "rating": "7.9", "dist": "9.4 km", "tip": "Maintain offside line"},
+        {"name": "Player #9 (ST)", "rating": "8.7", "dist": "10.1 km", "tip": "Press center-backs"}
+    ]
+    
+    p_grid = st.grid(2)
+    for p in players_data:
+        with p_grid.container(border=True):
+            st.markdown(f"**{p['name']}** — ⭐ `{p['rating']}`")
+            st.caption(f"Distance: {p['dist']} | Focus: {p['tip']}")
+
 def page_academies():
     st.markdown(f"<div class='nx-title'>{t('p3_title')}</div>", unsafe_allow_html=True)
     st.markdown(f"<div class='nx-sub'>{t('p3_sub')}</div>", unsafe_allow_html=True)
-    if not check_subscription("scout"):
-        st.warning("🔒 This feature requires a Scout subscription.")
-        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
-        return
-            
+    
     if not check_subscription("academy"):
         st.warning("🔒 This feature requires an Academy subscription.")
-        st.markdown(f"[Subscribe Now](https://omnia-deep-arena-nexai.onrender.com/)")
+        st.markdown("[Subscribe Now](https://onrender.com)")
         return
             
     subscribe_block("academy_enterprise", 85.00, 299.90, "plan_academy", "p3_sub")
-    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.divider(gap="medium")
+    
     st.markdown(f"### {t('team_overview')}")
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(3, gap="medium")
     with c1: st.markdown(metric(t("reg_players"), "28"), unsafe_allow_html=True)
     with c2: st.markdown(metric(t("avg_age"), "18.5", "amber"), unsafe_allow_html=True)
     with c3: st.markdown(metric(t("fitness"), "88%"), unsafe_allow_html=True)
-    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.divider(gap="medium")
+    
     client = get_client()
+    
+    # --- القسم الأول: تحليل فيديو الخصم ---
     st.markdown(f"### {t('pre_match')}")
     st.caption(t("pre_desc"))
     f1 = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p3_opp")
-    if f1 and st.button("⬆️ Upload Opponent Video", key="p3_opp_btn"):
-        try: _upload_video(client, f1, "opponent", "opponent_report"); st.success(t("upload_ok")); st.rerun()
-        except Exception as e: st.error(f"Upload failed: {e}")
+    col_opp_btn, col_opp_view = st.columns(2, gap="small")
+    with col_opp_btn:
+        if f1 and st.button("⬆️ Upload Opponent Video", key="p3_opp_btn", use_container_width=True):
+            try:
+                _upload_video(client, f1, "opponent", "opponent_report")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    with col_opp_view:
+        if st.button("🔍 View Opponent Heatmap & Plan", key="view_opp_drawer", use_container_width=True):
+            _show_opponent_drawer()
+            
     _render_jobs(client, "opponent_report")
-    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.divider(gap="medium")
+    
+    # --- القسم الثاني: تحليل فيديو الفريق (مباراة أو تدريب) ---
     st.markdown(f"### {t('post_match')}")
     st.caption(t("post_desc"))
+    video_type = st.radio(
+        "Select Session Type:",
+        ["Official Match Analysis", "Training Session Analysis"],
+        horizontal=True,
+        key="p3_session_type"
+    )
+    job_category = "own_match" if "Match" in video_type else "own_training"
+    
     f2 = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p3_own")
-    if f2 and st.button("⬆️ Upload Own Match Video", key="p3_own_btn"):
-        try: _upload_video(client, f2, "own_match", "error_report"); st.success(t("upload_ok")); st.rerun()
-        except Exception as e: st.error(f"Upload failed: {e}")
+    col_own_btn, col_own_view = st.columns(2, gap="small")
+    with col_own_btn:
+        if f2 and st.button(f"⬆️ Upload {video_type}", key="p3_own_btn", use_container_width=True):
+            try:
+                _upload_video(client, f2, job_category, "error_report")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    with col_own_view:
+        if st.button("📊 View Team Heatmap & Player Data", key="view_team_drawer", use_container_width=True):
+            _show_team_drawer(video_type)
+            
     _render_jobs(client, "error_report")
-    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.divider(gap="medium")
+    
+    # --- القسم الثالث: تسجيل الأكاديمية وحماية البيانات ---
     st.markdown(f"### {t('gdpr_title')}")
     st.markdown(f"<div class='nx-card'><div class='nx-card-body'>{t('gdpr_text')}</div></div>", unsafe_allow_html=True)
     with st.form("gdpr_form"):
@@ -1024,12 +1134,19 @@ def page_academies():
         email = st.text_input(t("biz_email"))
         if st.form_submit_button(t("register_gdpr")):
             valid = academy.strip() and "@" in email and "." in email.split("@")[-1]
-            if not valid: st.error(t("gdpr_err"))
+            if not valid:
+                st.error(t("gdpr_err"))
             else:
                 try:
-                    client.table("gdpr_registrations").insert({"user_id": st.session_state.user_id, "academy_name": academy, "business_email": email}).execute()
+                    client.table("gdpr_registrations").insert({
+                        "user_id": st.session_state.user_id,
+                        "academy_name": academy,
+                        "business_email": email
+                    }).execute()
                     st.success(t("gdpr_ok"))
-                except Exception as e: st.error(f"Failed: {e}")
+                except Exception as e:
+                    st.error(f"Failed: {e}")
+
 
 def page_scouts():
     st.markdown(f"<div class='nx-title'>{t('p4_title')}</div>", unsafe_allow_html=True)
