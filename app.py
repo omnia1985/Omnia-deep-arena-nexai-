@@ -128,7 +128,6 @@ T = {
     "nav": T6("Navigation","التنقل","Navigation","Navegación","Navigazione","Navigation"),
     "nav_billing": T6("Billing & Pricing","الاشتراكات والدفع","Facturation","Facturación","Fatturazione","Abrechnung"),
     "nav_p1": T6("AI 4-Engine Suite","محركات الذكاء الأربعة","Suite 4 Moteurs IA","Suite 4 Motores IA","Suite 4 Motori IA","KI 4-Engines Suite"),
-
     "nav_p2": T6("Players Hub","مركز اللاعبين","Espace Joueurs","Centro Jugadores","Hub Giocatori","Spieler-Hub"),
     "nav_p3": T6("Clubs & Academies","الأندية والأكاديميات","Clubs & Académies","Clubes y Academias","Club e Accademie","Vereine"),
     "nav_p4": T6("Scouts Marketplace","سوق الكشافة","Marché Scouts","Mercado Scouts","Marketplace Scout","Scout-Markt"),
