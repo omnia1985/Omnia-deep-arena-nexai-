@@ -719,4 +719,98 @@ def _show_player_drills_drawer(hud_data):
     st.warning("⚠️ **Late-Game Fatigue Alert:** Sprint recovery drops by 9% after minute 70.")
     st.success("✅ **Corrective Drill:** 15-min High-Intensity Transition Rondo (4v4 + 2) with 360° shoulder-scanning cues.")
     st.info(f"📊 **Current Pass Accuracy:** `{pass_acc}` | **Top Speed:** `{speed}`")
+def page_players():
+    st.markdown(f"<div class='nx-title'>{t('p2_title')}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nx-sub'>{t('p2_sub')}</div>", unsafe_allow_html=True)
+    if not check_subscription("player"):
+        st.warning("🔒 This feature requires a Player subscription (£25.00/month).")
+        if st.button("Go to Plans & Pricing (£)", key="p2_go_bill"):
+            st.session_state.page = "nav_billing"
+            st.rerun()
+        return
+
+    subscribe_block("player_pro", 25.00, "pass_name", "p2_sub")
+    st.divider(gap="medium")
+
+    client = get_client()
+    try:
+        recent = (
+            client.table("analyses")
+            .select("*")
+            .eq("user_id", st.session_state.user_id)
+            .in_("type", ["player_hud", "error_report"])
+            .eq("status", "completed")
+            .order("created_at", desc=True)
+            .limit(1)
+            .execute()
+            .data
+        )
+        hud_data = recent[0]["result"] if recent else None
+        passport_id = f"UK-{recent[0]['id'][:6].upper()}" if recent else f"UK-{str(st.session_state.user_id)[:6].upper()}"
+    except Exception:
+        hud_data = None
+        passport_id = "UK-DEMO01"
+
+    pro_val = hud_data.get('pro_match', '78%') if hud_data else '--'
+    passport_html = "<div class='nx-card' style='border:1px solid #00ffcc; background:linear-gradient(135deg,#111827 0%,#0b192c 100%);'>"
+    passport_html += "<div style='display:flex; justify-content:space-between; align-items:center;'>"
+    passport_html += "<div><span class='nx-badge-verified'>✓ VERIFIED BY OMNIA VISION AI</span>"
+    passport_html += f"<h3 style='margin:8px 0 2px 0;'>Player Passport #{passport_id}</h3>"
+    passport_html += f"<div style='color:#94a3b8; font-size:0.85rem;'>Scout Link: <code>omnia-deeparena.co.uk/passport/{passport_id}</code></div></div>"
+    passport_html += "<div style='text-align:right;'><div style='color:#f59e0b; font-size:0.75rem; font-weight:700;'>PRO BENCHMARK MATCH</div>"
+    passport_html += f"<div style='color:#00ffcc; font-size:2rem; font-weight:800;'>{pro_val}</div></div></div></div>"
+    st.markdown(passport_html, unsafe_allow_html=True)
+
+    st.markdown(f"### {t('upload_title')}")
+    up_file = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p2_up")
+    if up_file is not None:
+        if st.button("⬆️ Upload & Run AI Vision + Smart-Cut", key="p2_upload_btn"):
+            try:
+                _upload_video(client, up_file, "player_self", "player_hud")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    _render_jobs(client, "player_hud")
+
+    st.divider(gap="medium")
+    head_col, btn_col = st.columns([2, 1], gap="small")
+    with head_col:
+        st.markdown(f"### {t('p2_hud_title')}")
+    with btn_col:
+        if st.button("🛠️ Improvement & Pro Benchmark", key="p2_drills_btn", use_container_width=True):
+            _show_player_drills_drawer(hud_data)
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(metric(t("p2_speed"), hud_data["speed"] if hud_data else "--", "primary"), unsafe_allow_html=True)
+    with c2:
+        st.markdown(metric("Head Scanning Score", hud_data.get("head_scanning", "8.4 / 10") if hud_data else "--", "amber"), unsafe_allow_html=True)
+    with c3:
+        st.markdown(metric("Fatigue Resistance", hud_data.get("fatigue_index", "92% (Low Drop)") if hud_data else "--", "primary"), unsafe_allow_html=True)
+
+    st.write("")
+    c4, c5, c6 = st.columns(3)
+    with c4:
+        st.markdown(metric(t("p2_dist"), hud_data["distance"] if hud_data else "--", "primary"), unsafe_allow_html=True)
+    with c5:
+        st.markdown(metric(t("p2_pass"), hud_data["pass_accuracy"] if hud_data else "--", "amber"), unsafe_allow_html=True)
+    with c6:
+        st.markdown(metric("Scout Smart-Cuts", hud_data.get("smart_cuts", "14 Clips Ready") if hud_data else "--", "primary"), unsafe_allow_html=True)
+
+    st.divider(gap="small")
+    col_heat, col_chart = st.columns(2, gap="medium")
+    with col_heat:
+        st.markdown("#### 🔥 Individual Movement Heatmap")
+        _draw_pitch_heatmap("Player Spatial Coverage", intensity_zone="team")
+    with col_chart:
+        st.markdown(f"#### {t('p2_rating')}")
+        if hud_data:
+            df_attr = pd.DataFrame({
+                "Attribute": [t("attr_drib"), t("attr_pass"), t("attr_shot"), t("attr_def"), t("attr_phys"), t("attr_vision")],
+                "Score": [hud_data.get("drib", 80), hud_data.get("pass", 80), hud_data.get("shot", 80), hud_data.get("def", 80), hud_data.get("phys", 85), hud_data.get("vis", 84)]
+            }).set_index("Attribute")
+            st.bar_chart(df_attr)
+        else:
+            st.caption("Upload a match or training video to populate your AI Radar & Smart-Cuts.")
 
