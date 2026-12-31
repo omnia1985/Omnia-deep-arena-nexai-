@@ -116,14 +116,18 @@ h1, h2, h3, h4, p, label, span { color: #f8fafc !important; }
 .stButton > button:disabled { background: #1f2937 !important; color: #6b7280 !important; }
 [data-testid="stDialog"] > div { background-color: #0f172a !important; color: #f8fafc !important; }
 [data-testid="stAlert"],
-[data-testid="stFileUploader"] section,
-[data-testid="stExpander"],
-pre, code {
+[data-testid="stAlert"] > div,
+div[role="alert"],
+div[role="alert"] > div {
     background-color: #111827 !important;
+    background: #111827 !important;
     color: #f8fafc !important;
-    border: 1px solid rgba(0, 255, 204, 0.3) !important;
+    border: 1px solid rgba(0, 255, 204, 0.4) !important;
+    border-radius: 12px !important;
 }
-[data-testid="stAlert"] * { color: #f8fafc !important; }
+div[role="alert"] p, div[role="alert"] span, div[role="alert"] div {
+    color: #f8fafc !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
