@@ -291,10 +291,10 @@ def metric(label, value, variant="primary"):
 def auth_page():
     col_l, col_c, col_r = st.columns([1, 2, 1])
     with col_c:
-                if os.path.exists("logo.png"):
-                   _, img_col, _ = st.columns([1, 2, 1])
-                   with img_col:
-                       st.image("logo.png", use_container_width=True)
+        if os.path.exists("logo.png"):
+           _, img_col, _ = st.columns([1, 2, 1])
+           with img_col:
+               st.image("logo.png", use_container_width=True)
         st.markdown("<div style='text-align:center; color:#f8fafc; font-weight:800; font-size:1.1rem; margin-top:8px; margin-bottom:6px; letter-spacing:0.8px;'>AI-POWERED FOOTBALL INTELLIGENCE ECOSYSTEM</div>", unsafe_allow_html=True)
         st.markdown("<div style='text-align:center; color:#94a3b8; font-size:0.85rem; margin-bottom:14px;'>Computer Vision Match Analytics • AI 4-Engine Suite • Global Talent Scouting</div>", unsafe_allow_html=True)
         st.markdown("<div style='display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px;'><span class='nx-badge-verified'>🎥 AI Video Analysis</span><span class='nx-badge-verified'>⚡ AI 4-Engine Suite</span><span class='nx-badge-verified'>🌍 Scouts Hub</span></div>", unsafe_allow_html=True)
