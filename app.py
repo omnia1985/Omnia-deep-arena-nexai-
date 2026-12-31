@@ -235,3 +235,43 @@ T = {
     "post_desc": T6("Upload match/training → AI positioning errors, fatigue alerts & individual player sync.", "ارفع المباراة أو التدريب → كشف أخطاء التمركز، تنبيهات الإرهاق، ومزامنة بيانات اللاعبين.", "Téléversez votre match → rapport IA.", "Suba su partido → informe IA.", "Carica la partita → report IA.", "Ihr Spiel → KI-Bericht."),
     "gdpr_title": T6("UK Data Privacy & Youth GDPR Compliance", "حماية البيانات وامتثال UK GDPR للقُصّر", "Confidentialité & UK RGPD", "Privacidad y UK RGPD", "Privacy & UK GDPR", "UK Datenschutz & DSGVO"),
     "gdpr_text": T6("All media is encrypted at rest. Players under 18 are automatically anonymised using verified UK tags (e.g., Player #UK-01) instead of personal names.", "جميع الوسائط مشفرة بالكامل. يتم إخفاء هوية اللاعبين تحت 18 عاماً تلقائياً عبر رموز موثقة (مثل Player #UK-01) بدلاً من الأسماء الحقيقية.", "Médias chiffrés. Moins de 18 ans anonymisés (#UK-01).", "Medios cifrados. Menores anonimizados (#UK-01).", "Media crittografati. Under 18 anonimi (#UK-01).", "Medien verschlüsselt. Unter 18 anonym (#UK-01)."),
+    "academy_name": T6("Club / Academy Name", "اسم النادي أو الأكاديمية", "Nom du club / académie", "Nombre club / academia", "Nome club / accademia", "Vereins- / Akademiename"),
+    "biz_email": T6("Official Club Email", "البريد الرسمي للنادي", "E-mail officiel", "Correo oficial", "Email ufficiale", "Offizielle E-Mail"),
+    "register_gdpr": T6("Activate UK GDPR Safeguard", "تفعيل حماية UK GDPR", "Activer protection RGPD", "Activar protección RGPD", "Attiva protezione GDPR", "DSGVO-Schutz aktivieren"),
+    "gdpr_ok": T6("GDPR Compliance Certificate registered.", "تم تسجيل شهادة الامتثال بنجاح.", "Enregistré.", "Guardado.", "Salvato.", "Gespeichert."),
+    "gdpr_err": T6("Valid club name and official email required.", "يرجى إدخال اسم وبريد رسمي صحيح.", "Nom et e-mail requis.", "Nombre y correo válidos.", "Nome ed email validi.", "Name und E-Mail erforderlich."),
+    "p4_title": T6("Verified Scouts Marketplace", "سوق الكشافين الموثق", "Marché Scouts Vérifié", "Mercado Scouts Verificado", "Marketplace Scout Verificato", "Verifizierter Scout-Marktplatz"),
+    "p4_sub": T6("Discover AI-verified talent with Smart-Cut highlights, Head Scanning scores & Pro Benchmark ratings.", "اكتشف المواهب الموثقة بالذكاء الاصطناعي مع ملخص اللقطات الحاسمة، مؤشر مسح الرأس، وتقييم مقارنة المحترفين.", "Découvrez des talents vérifiés par IA.", "Descubra talentos verificados por IA.", "Scopri talenti verificati dall'IA.", "Entdecken Sie KI-verifizierte Talente."),
+    "plan_scout": T6("Pro Scout License", "رخصة الكشاف المحترف", "Licence Scout Pro", "Licencia Ojeador", "Licenza Scout", "Pro-Scout-Lizenz"),
+    "search": T6("Talent Discovery Filter", "فلتر اكتشاف المواهب", "Filtre de talents", "Filtro de talentos", "Filtro talenti", "Talentsuche"),
+    "position": T6("Position", "المركز", "Poste", "Posición", "Ruolo", "Position"),
+    "pos_all": T6("All Positions", "جميع المراكز", "Tous", "Todos", "Tutti", "Alle"),
+    "pos_fw": T6("Forward", "مهاجم", "Attaquant", "Delantero", "Attaccante", "Stürmer"),
+    "pos_mf": T6("Midfielder", "وسط", "Milieu", "Centrocampista", "Centrocampista", "Mittelfeld"),
+    "pos_df": T6("Defender", "مدافع", "Défenseur", "Defensa", "Difensore", "Verteidiger"),
+    "pos_gk": T6("Goalkeeper", "حارس مرمى", "Gardien", "Portero", "Portiere", "Torwart"),
+    "min_rate": T6("Minimum Pro Benchmark Match (%)", "أدنى نسبة تطابق مع المحترفين (%)", "Taux min (%)", "Tasa mín (%)", "Tasso min (%)", "Min. Rate (%)"),
+    "results": T6("AI-Verified Talent Passports", "بطاقات المواهب الموثقة", "Passeports Talents Vérifiés", "Pasaportes de Talento", "Passaporti Talento", "Verifizierte Talentpässe"),
+    "contact_btn": T6("Request Official Trial / Contact", "طلب تجربة رسمية / تواصل", "Demander un contact", "Solicitar contacto", "Richiedi contatto", "Kontakt anfordern"),
+    "contact_ok": T6("Official contact request sent — pending club/guardian approval.", "تم إرسال طلب التواصل الرسمي — بانتظار الموافقة.", "Demande envoyée.", "Solicitud enviada.", "Richiesta inviata.", "Anfrage gesendet."),
+    "no_match": T6("No verified player profiles match your filter yet.", "لا توجد بطاقات لاعبين مطابقة للفلتر حالياً.", "Aucun profil disponible.", "Sin perfiles disponibles.", "Nessun profilo disponibile.", "Keine Profile verfügbar."),
+    "billing_title": T6("Build Your Own Plan (£ GBP)", "اختر باقتك المناسبة (£ GBP)", "Créez votre plan (£ GBP)", "Crea tu plan (£ GBP)", "Crea il tuo piano (£ GBP)", "Erstellen Sie Ihren Plan (£ GBP)"),
+    "billing_desc": T6("Flexible monthly memberships or 24-hour instant AI passes. Save up to 15% when bundling.", "اشتراكات شهرية مرنة أو باقات فورية لمدة 24 ساعة. وفّر حتى 15% عند دمج الأدوات.", "Abonnements mensuels ou pass 24h.", "Suscripciones mensuales o pases 24h.", "Abbonamenti mensili o pass 24h.", "Monatsabos oder 24h-Pässe."),
+    "b_player": T6("Players Hub & Verified Passport", "مركز اللاعبين والبطاقة الموثقة", "Espace & Passeport Joueur", "Centro y Pasaporte Jugador", "Hub & Passaporto Giocatore", "Spieler-Hub & Pass"),
+    "b_scout": T6("Scouts Marketplace & Smart-Cuts", "سوق الكشافين والملخصات الذكية", "Marché Scouts & Smart-Cuts", "Mercado Scouts y Smart-Cuts", "Marketplace Scout", "Scout-Marktplatz"),
+    "b_academy": T6("Clubs & Academies Enterprise", "باقة الأندية والأكاديميات", "Clubs & Académies Enterprise", "Clubes y Academias", "Club e Accademie", "Vereine & Akademien"),
+    "b_subtotal": T6("Subtotal", "المجموع الفرعي", "Sous-total", "Subtotal", "Totale parziale", "Zwischensumme"),
+    "b_discount": T6("Bundle Discount", "خصم الباقة", "Remise forfait", "Descuento", "Sconto pacchetto", "Paketrabatt"),
+    "b_total": T6("Total Monthly Price", "الإجمالي الشهري", "Prix total", "Precio total", "Prezzo totale", "Gesamtpreis"),
+    "b_confirm": T6("Proceed to Secure UK Checkout", "الانتقال للدفع الآمن (£)", "Passer au paiement sécurisé", "Pasar al pago seguro", "Vai al pagamento sicuro", "Weiter zur sicheren Zahlung"),
+    "b_pay_link": T6("Click here to complete payment securely via Stripe", "اضغط هنا لإتمام الدفع بأمان عبر Stripe", "Cliquez ici pour payer avec Stripe", "Haga clic aquí para pagar con Stripe", "Clicca qui per pagare con Stripe", "Klicken Sie hier für Stripe-Zahlung"),
+}
+
+def t(key):
+    entry = T.get(key)
+    if not entry:
+        return key
+    return entry.get(st.session_state.lang) or entry.get("EN") or key
+
+if st.session_state.lang == "AR":
+    st.markdown("<style>[data-testid='stAppViewContainer'],[data-testid='stSidebar']{direction:rtl;}</style>", unsafe_allow_html=True)
