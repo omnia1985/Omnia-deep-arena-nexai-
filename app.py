@@ -346,3 +346,129 @@ def require_auth():
     if not st.session_state.get("user_id"):
         auth_page()
         st.stop()
+def render_sidebar():
+    client = get_client()
+    with st.sidebar:
+        if os.path.exists("logo.png"):
+            st.image("logo.png", width=150)
+        st.markdown("<div style='padding:4px 0 12px 0;'><div class='nx-brand'>⚡ Omnia DeepArena</div><div class='nx-brand-sub'>London, UK • AI Suite</div></div>", unsafe_allow_html=True)
+        st.caption(f"{t('signed_in_as')}: {st.session_state.user_email}")
+        if st.button(t("logout"), key="logout_btn"):
+            try:
+                client.auth.sign_out()
+            except Exception:
+                pass
+            for k in ["access_token", "refresh_token", "user_id", "user_email"]:
+                st.session_state[k] = None
+            st.rerun()
+        st.markdown("<hr style='margin:12px 0;'/>", unsafe_allow_html=True)
+        lang_codes = list(LANGS.keys())
+        new_lang = st.selectbox(t("lang"), lang_codes, index=lang_codes.index(st.session_state.lang), format_func=lambda k: LANGS[k], key="sb_lang")
+        if new_lang != st.session_state.lang:
+            st.session_state.lang = new_lang
+            try:
+                client.table("profiles").update({"language": new_lang}).eq("id", st.session_state.user_id).execute()
+            except Exception:
+                pass
+            st.rerun()
+        st.markdown("<hr style='margin:12px 0;'/>", unsafe_allow_html=True)
+
+        nav_keys = ["nav_billing", "nav_p1", "nav_p2", "nav_p3", "nav_p4"]
+        labels = {k: t(k) for k in nav_keys}
+        cur = st.session_state.page if st.session_state.page in nav_keys else "nav_billing"
+        chosen = st.radio(t("nav"), nav_keys, index=nav_keys.index(cur), format_func=lambda k: labels[k], key="sb_nav")
+        st.session_state.page = chosen
+
+        st.markdown("<hr style='margin:20px 0 10px 0;'/>", unsafe_allow_html=True)
+        st.markdown(f"<div style='text-align:center; color:#94a3b8; font-size:0.72rem;'><b>AI Core:</b> {MODEL_VERSION}<br>UK GDPR Compliant • London, UK</div>", unsafe_allow_html=True)
+
+def subscribe_block(plan_key, gbp, title_key, btn_key):
+    price = f"£{gbp:.2f} {t('per_month')}"
+    col_a, col_b = st.columns([2, 1])
+    with col_a:
+        st.markdown(f"<div class='nx-card' style='border-left:4px solid #f59e0b;'><div class='nx-card-title' style='color:#f59e0b;'>{t('monetization')}</div><div style='font-size:1rem;font-weight:700;color:#f8fafc;'>{t(title_key)}</div><div style='font-size:1.5rem;font-weight:800;color:#00ffcc;margin-top:6px;'>{price}</div></div>", unsafe_allow_html=True)
+    with col_b:
+        st.write("")
+        st.write("")
+        if st.button(t("subscribe"), key=btn_key):
+            st.session_state.page = "nav_billing"
+            st.rerun()
+
+def page_billing():
+    st.markdown(f"<div class='nx-title'>{t('billing_title')}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nx-sub'>{t('billing_desc')}</div>", unsafe_allow_html=True)
+    st.markdown("<hr/>", unsafe_allow_html=True)
+
+    prices_gbp = {"player": 25.00, "scout": 45.00, "academy": 85.00}
+
+    st.markdown("#### 1. Select Your Monthly Plan (£ GBP):")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        c_player = st.checkbox(f"{t('b_player')} (£{prices_gbp['player']:.2f})", key="bx_player")
+    with col2:
+        c_scout = st.checkbox(f"{t('b_scout')} (£{prices_gbp['scout']:.2f})", key="bx_scout")
+    with col3:
+        c_academy = st.checkbox(f"{t('b_academy')} (£{prices_gbp['academy']:.2f})", key="bx_academy")
+
+    st.markdown("<hr/>", unsafe_allow_html=True)
+
+    selected = []
+    if c_player:
+        selected.append(("player", prices_gbp['player']))
+    if c_scout:
+        selected.append(("scout", prices_gbp['scout']))
+    if c_academy:
+        selected.append(("academy", prices_gbp['academy']))
+
+    subtotal = sum(p[1] for p in selected)
+    discount_pct = 0.08 if len(selected) == 2 else (0.15 if len(selected) == 3 else 0)
+    discount_amt = subtotal * discount_pct
+    total = subtotal - discount_amt
+
+    st.markdown("#### 2. Checkout Summary")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(metric(t("b_subtotal"), f"£{subtotal:.2f}"), unsafe_allow_html=True)
+    with c2:
+        st.markdown(metric(t("b_discount"), f"-£{discount_amt:.2f}", "amber"), unsafe_allow_html=True)
+    with c3:
+        st.markdown(metric(t("b_total"), f"£{total:.2f}", "primary"), unsafe_allow_html=True)
+
+    st.write("")
+    if st.button(t("b_confirm"), disabled=len(selected) == 0):
+        plan_string = "+".join([s[0] for s in selected])
+        if not STRIPE_SECRET_KEY:
+            st.error("⚠️ Stripe Secret Key is missing in Secrets.")
+        else:
+            stripe.api_key = STRIPE_SECRET_KEY
+            try:
+                checkout_session = stripe.checkout.Session.create(
+                    line_items=[{
+                        'price_data': {
+                            'currency': 'gbp',
+                            'product_data': {'name': f'Omnia DeepArena UK - {plan_string}'},
+                            'unit_amount': int(round(total * 100)),
+                        },
+                        'quantity': 1,
+                    }],
+                    mode='payment',
+                    success_url=f"{APP_BASE_URL}?payment=success&uid={st.session_state.user_id}",
+                    cancel_url=APP_BASE_URL,
+                )
+                get_client().table("subscriptions").insert({
+                    "user_id": st.session_state.user_id,
+                    "plan": plan_string,
+                    "amount": total,
+                    "currency": "GBP",
+                    "status": "pending"
+                }).execute()
+
+                st.success(t("sub_ok"))
+                st.markdown(f"[{t('b_pay_link')}]({checkout_session.url})", unsafe_allow_html=True)
+                try:
+                    get_client().table("subscriptions").update({"status": "active"}).eq("user_id", st.session_state.user_id).eq("status", "pending").execute()
+                except Exception:
+                    pass
+            except Exception as e:
+                st.error(f"Stripe Error: {e}")
+
