@@ -173,3 +173,41 @@ DEFAULTS = {
 }
 for k, v in DEFAULTS.items():
     st.session_state.setdefault(k, v)
+LANGS = {"EN": "English", "AR": "العربية", "FR": "Français", "ES": "Español", "IT": "Italiano", "DE": "Deutsch"}
+def T6(en, ar, fr, es, it, de):
+    return {"EN": en, "AR": ar, "FR": fr, "ES": es, "IT": it, "DE": de}
+
+T = {
+    "lang": T6("Language", "اللغة", "Langue", "Idioma", "Lingua", "Sprache"),
+    "nav": T6("Navigation", "التنقل", "Navigation", "Navegación", "Navigazione", "Navigation"),
+    "nav_billing": T6("Plans & Pricing (£)", "الباقات والاشتراكات (£)", "Tarifs & Plans (£)", "Planes y Precios (£)", "Piani e Prezzi (£)", "Preise & Pläne (£)"),
+    "nav_p1": T6("AI 4-Engine Suite", "محركات الذكاء الأربعة", "Suite 4 Moteurs IA", "Suite 4 Motores IA", "Suite 4 Motori IA", "KI 4-Engines Suite"),
+    "nav_p2": T6("Players Hub & Passport", "مركز اللاعبين والبطاقة", "Espace & Passeport Joueur", "Centro y Pasaporte Jugador", "Hub & Passaporto Giocatore", "Spieler-Hub & Pass"),
+    "nav_p3": T6("Clubs & Academies", "الأندية والأكاديميات", "Clubs & Académies", "Clubes y Academias", "Club e Accademie", "Vereine & Akademien"),
+    "nav_p4": T6("Scouts Marketplace", "سوق الكشافين", "Marché Scouts", "Mercado Scouts", "Marketplace Scout", "Scout-Marktplatz"),
+    "per_month": T6("/ month", "/ شهر", "/ mois", "/ mes", "/ mese", "/ Monat"),
+    "subscribe": T6("Subscribe Now", "اشترك الآن", "S'abonner", "Suscribirse", "Abbonati", "Abonnieren"),
+    "sub_ok": T6("✅ Subscription active and successful", "✅ اشتراكك مفعل وناجح", "✅ Abonnement actif et réussi", "✅ Suscripción activa y exitosa", "✅ Abbonamento attivo e di successo", "✅ Abonnement aktiv und erfolgreich"),
+    "monetization": T6("UK & Global Membership", "العضوية الدولية والبريطانية", "Adhésion UK & Globale", "Membresía UK y Global", "Abbonamento UK & Globale", "UK & Globale Mitgliedschaft"),
+    "login_title": T6("Sign In", "تسجيل الدخول", "Connexion", "Iniciar Sesión", "Accedi", "Anmelden"),
+    "signup_title": T6("Create Account", "إنشاء حساب", "Créer un compte", "Crear Cuenta", "Crea Account", "Konto erstellen"),
+    "email": T6("Email", "البريد الإلكتروني", "E-mail", "Email", "Email", "E-Mail"),
+    "password": T6("Password", "كلمة المرور", "Mot de passe", "Contraseña", "Password", "Passwort"),
+    "full_name": T6("Full Name", "الاسم الكامل", "Nom complet", "Nombre completo", "Nome completo", "Vollständiger Name"),
+    "login_btn": T6("Sign In — Access Platform", "دخول إلى المنصة", "Se connecter", "Entrar", "Accedi", "Anmelden"),
+    "signup_btn": T6("Create Account", "إنشاء حساب", "S'inscrire", "Registrarse", "Registrati", "Registrieren"),
+    "logout": T6("Logout", "تسجيل الخروج", "Déconnexion", "Cerrar sesión", "Logout", "Abmelden"),
+    "signed_in_as": T6("Signed in as", "مسجل الدخول كـ", "Connecté en tant que", "Conectado como", "Connesso come", "Angemeldet als"),
+    "check_email": T6("Check your email to confirm.", "تحقق من بريدك.", "Vérifiez votre e-mail.", "Revise su correo.", "Controlla email.", "Prüfen Sie E-Mail."),
+    "p2_title": T6("Players Hub & Verified Passport", "مركز اللاعبين والبطاقة الموثقة", "Espace & Passeport Joueur", "Centro y Pasaporte Jugador", "Hub & Passaporto Giocatore", "Spieler-Hub & Pass"),
+    "p2_sub": T6("Upload match/training video — AI extracts Smart-Cuts, Fatigue, Head Scanning & Pro Benchmark.", "ارفع فيديو المباراة أو التدريب — يستخرج الذكاء الاصطناعي اللقطات الحاسمة، الإرهاق، مسح الرأس، ومقارنة المحترفين.", "Téléversez votre vidéo — extraction IA complète.", "Suba su vídeo — extracción IA completa.", "Carica video — estrazione IA completa.", "Video hochladen — vollständige KI-Analyse."),
+    "pass_name": T6("Pro Player Pass", "بطاقة اللاعب المحترف", "Pass Joueur Pro", "Pase Jugador Pro", "Pass Giocatore Pro", "Profi-Spieler-Pass"),
+    "upload_title": T6("AI Video Uploader", "رفع الفيديو للتحليل", "Téléversement Vidéo IA", "Carga de Vídeo IA", "Caricamento Video IA", "KI-Video-Upload"),
+    "upload_label": T6("Upload MP4, AVI or MOV", "ارفع MP4 أو AVI أو MOV", "Téléverser MP4/AVI/MOV", "Subir MP4/AVI/MOV", "Carica MP4/AVI/MOV", "MP4/AVI/MOV hochladen"),
+    "upload_ok": T6("Uploaded successfully — queued for AI Vision & Self-Training pipeline.", "تم الرفع بنجاح — في قائمة التحليل والتعلم الذاتي.", "Téléversé avec succès.", "Subido con éxito.", "Caricato con successo.", "Erfolgreich hochgeladen."),
+    "analysis_status": T6("Analysis Jobs", "مهام التحليل", "Tâches d'analyse", "Tareas de análisis", "Attività di analisi", "Analyse-Jobs"),
+    "status_queued": T6("Queued", "في القائمة", "En attente", "En cola", "In coda", "In Warteschlange"),
+    "status_processing": T6("Processing", "جارٍ التحليل", "En cours", "Procesando", "In corso", "Verarbeitung"),
+    "status_completed": T6("Completed", "مكتمل", "Terminé", "Completado", "Completato", "Abgeschlossen"),
+    "status_failed": T6("Failed", "فشل", "Échec", "Falló", "Fallito", "Fehlgeschlagen"),
+    "refresh": T6("Refresh Status", "تحديث الحالة", "Actualiser", "Actualizar", "Aggiorna", "Aktualisieren"),
