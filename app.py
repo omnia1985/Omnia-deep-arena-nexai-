@@ -480,6 +480,26 @@ def page_billing():
                     pass
             except Exception as e:
                 st.error(f"Stripe Error: {e}")
+                    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.markdown("#### 3. Instant 24-Hour Day Passes (£ GBP — Pay Once, Use for 24h):")
+    d1, d2, d3, d4 = st.columns(4)
+    with d1:
+        st.markdown(metric("1️⃣ Coach Planner", "£9.99"), unsafe_allow_html=True)
+        if st.button("Buy 24h Coach Pass", key="bill_d1"):
+            buy_daily_engine("daily_coach", "Coach Engine U7-U17", 9.99)
+    with d2:
+        st.markdown(metric("2️⃣ Tactical Solver", "£8.99"), unsafe_allow_html=True)
+        if st.button("Buy 24h Tactical Pass", key="bill_d2"):
+            buy_daily_engine("daily_tactical", "Tactical Solver", 8.99)
+    with d3:
+        st.markdown(metric("3️⃣ Player Mindset", "£6.99"), unsafe_allow_html=True)
+        if st.button("Buy 24h Mindset Pass", key="bill_d3"):
+            buy_daily_engine("daily_player", "Player Mindset & Scanning", 6.99)
+    with d4:
+        st.markdown(metric("4️⃣ Verified CV", "£7.99"), unsafe_allow_html=True)
+        if st.button("Buy 24h CV Pass", key="bill_d4"):
+            buy_daily_engine("daily_cv", "Athlete CV & Content", 7.99)
+
 def buy_daily_engine(plan_code, title, gbp):
     stripe.api_key = STRIPE_SECRET_KEY
     try:
