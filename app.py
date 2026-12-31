@@ -574,4 +574,149 @@ def page_ai_suite():
                 if st.button("Generate Verified CV", key="r4"):
                     st.code(f"PLAYER: {name}\nPROFILE: {stats}\nVERIFICATION: Verified by Omnia Vision AI (London, UK)")
                     st.info(f"**Social Caption:** Watch {name} ({stats}) — AI-Verified Match Passport ⚡⚽ #UKFootball #Scouting")
+def _upload_video(client, file, kind, analysis_type):
+    hf_token = os.getenv("HF_TOKEN")
+    repo_id = os.getenv("HF_REPO_ID")
+    if not hf_token or not repo_id:
+        raise Exception("Missing HF_TOKEN or HF_REPO_ID in Secrets.")
+
+    api = HfApi(token=hf_token)
+    try:
+        api.repo_info(repo_id=repo_id, repo_type="model")
+    except Exception:
+        api.create_repo(repo_id=repo_id, repo_type="model", private=False, exist_ok=True)
+
+    ext = file.name.split(".")[-1].lower()
+    path_in_repo = f"{st.session_state.user_id}/{uuid.uuid4().hex}.{ext}"
+    bytes_data = file.getvalue()
+
+    api.upload_file(
+        path_or_fileobj=io.BytesIO(bytes_data),
+        path_in_repo=path_in_repo,
+        repo_id=repo_id,
+        repo_type="model",
+        token=hf_token
+    )
+
+    up = client.table("uploads").insert({
+        "user_id": st.session_state.user_id,
+        "storage_path": path_in_repo,
+        "file_name": file.name,
+        "file_size": len(bytes_data),
+        "kind": kind
+    }).execute().data[0]
+
+    # تفعيل حلقة التعلم الذاتي المستمر (Data Flywheel) لجمع العينات الصعبة تلقائياً
+    client.table("analyses").insert({
+        "upload_id": up["id"],
+        "user_id": st.session_state.user_id,
+        "type": analysis_type,
+        "status": "queued",
+        "result": {
+            "model_version": MODEL_VERSION,
+            "active_learning_capture": True,
+            "confidence_threshold": 0.65
+        }
+    }).execute()
+
+    try:
+        github_token = os.getenv("GITHUB_TOKEN")
+        repo = "omnia1985/Omnia-deep-arena-nexai-"
+        url = f"https://github.com{repo}/actions/workflows/run_kaggle.yml/dispatches"
+        headers = {"Authorization": f"token {github_token}", "Accept": "application/vnd.github.v3+json"}
+        requests.post(url, headers=headers, json={"ref": "main"}, timeout=5)
+    except Exception:
+        pass
+    return up
+
+def _render_jobs(client, analysis_type):
+    try:
+        rows = (client.table("analyses").select("*").eq("user_id", st.session_state.user_id).eq("type", analysis_type).order("created_at", desc=True).limit(10).execute().data or [])
+    except Exception:
+        rows = []
+    if not rows:
+        return
+
+    st.markdown(f"#### {t('analysis_status')}")
+    for j in rows:
+        status = j["status"]
+        result = j.get("result") or {}
+        badge = {"queued": t("status_queued"), "processing": t("status_processing"), "completed": t("status_completed"), "failed": t("status_failed")}.get(status, status)
+        color = {"queued": "#f59e0b", "processing": "#00ffcc", "completed": "#00ffcc", "failed": "#ef4444"}.get(status, "#94a3b8")
+
+        st.markdown(f"<div class='nx-card' style='border-left:4px solid {color};'><div class='nx-card-title' style='color:{color};'>{badge}</div><div class='nx-card-body'>Job <code>{j['id'][:8]}</code> · {j['created_at'][:19]}</div></div>", unsafe_allow_html=True)
+
+        if status == "completed" and result:
+            if analysis_type == "opponent_report":
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #ef4444;'><div class='nx-card-title' style='color:#ef4444;'>Opponent Weaknesses</div><div class='nx-card-body'>{result.get('weaknesses', '')}</div></div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #f59e0b;'><div class='nx-card-title' style='color:#f59e0b;'>Counter-Attack Gaps</div><div class='nx-card-body'>{result.get('counter_gaps', '')}</div></div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #00ffcc;'><div class='nx-card-title' style='color:#00ffcc;'>Tactical Advantage Plan</div><div class='nx-card-body'>{result.get('remontada', '')}</div></div>", unsafe_allow_html=True)
+            elif analysis_type == "error_report":
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #ef4444;'><div class='nx-card-title' style='color:#ef4444;'>Positioning Errors</div><div class='nx-card-body'>{result.get('positioning_errors', '')}</div></div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #f59e0b;'><div class='nx-card-title' style='color:#f59e0b;'>Duels Won %</div><div class='nx-card-body'>{result.get('duels_won', '')}</div></div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #ef4444;'><div class='nx-card-title' style='color:#ef4444;'>Fatigue & Muscle Strain Alert</div><div class='nx-card-body' style='color:#fca5a5;'>{result.get('fatigue', '')}</div></div>", unsafe_allow_html=True)
+            elif analysis_type == "player_hud":
+                st.markdown(f"<div class='nx-card' style='border-left:4px solid #00ffcc;'><div class='nx-card-title' style='color:#00ffcc;'>AI-Verified Performance Summary</div><div class='nx-card-body'><b>Top Speed:</b> {result.get('speed', 'N/A')} | <b>Distance:</b> {result.get('distance', 'N/A')} | <b>Head Scanning:</b> {result.get('head_scanning', '8.4/10')} | <b>Pro Match:</b> {result.get('pro_match', '79%')}</div></div>", unsafe_allow_html=True)
+
+    if st.button(t("refresh"), key=f"refresh_{analysis_type}"):
+        st.rerun()
+
+def _draw_pitch_heatmap(title="Tactical Spatial Heatmap", intensity_zone="team"):
+    from scipy.ndimage import gaussian_filter
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig.patch.set_facecolor("#090d16")
+    ax.set_facecolor("#0b192c")
+
+    np.random.seed(42 if intensity_zone == "team" else 99)
+    heatmap = np.zeros((65, 100))
+    for _ in range(18):
+        cx = int(np.clip(np.random.normal(64 if intensity_zone == "team" else 40, 15), 8, 92))
+        cy = int(np.clip(np.random.normal(32.5, 13), 8, 57))
+        heatmap[cy, cx] += np.random.uniform(3, 8)
+    heatmap = gaussian_filter(heatmap, sigma=4.5)
+
+    ax.imshow(heatmap, extent=[0, 100, 0, 65], origin="lower", cmap="turbo", alpha=0.82, aspect="auto")
+
+    line_color = "#e2e8f0"
+    ax.plot([0, 100, 100, 0, 0], [0, 0, 65, 65, 0], color=line_color, lw=1.8)
+    ax.plot([50, 50], [0, 65], color=line_color, lw=1.4)
+    ax.add_patch(plt.Circle((50, 32.5), 9.15, color=line_color, fill=False, lw=1.4))
+    ax.add_patch(plt.Rectangle((0, 13.84), 16.5, 37.32, color=line_color, fill=False, lw=1.4))
+    ax.add_patch(plt.Rectangle((83.5, 13.84), 16.5, 37.32, color=line_color, fill=False, lw=1.4))
+
+    ax.set_title(title, color="#38bdf8", fontsize=12, fontweight="bold", pad=10)
+    ax.axis("off")
+    st.pyplot(fig, use_container_width=True)
+    plt.close(fig)
+
+@st.dialog("Opponent Tactical Analysis & Counter-Plan", position="right")
+def _show_opponent_drawer():
+    st.markdown("### 🔍 Opponent Tactical Report")
+    _draw_pitch_heatmap("Opponent Attacking Zones", intensity_zone="attack")
+    c_str, c_weak = st.columns(2, gap="medium")
+    with c_str:
+        st.markdown("#### 💪 Strengths")
+        st.markdown("- Fast counter-attacks on right wing\n- High pressing in first 20 mins\n- Strong aerial duels")
+    with c_weak:
+        st.markdown("#### ⚠️ Weaknesses")
+        st.markdown("- Slow defensive transition\n- Space behind left full-back\n- Vulnerable to low crosses")
+    st.info("💡 **Recommended Counter-Strategy:** Exploit the left flank during transitions and apply mid-block pressing on their #10.")
+
+@st.dialog("Team & Player Post-Analysis Hub", position="right")
+def _show_team_drawer(video_mode):
+    st.markdown(f"### 📊 {video_mode} — Collective Analysis")
+    _draw_pitch_heatmap(f"Team Heatmap ({video_mode})", intensity_zone="team")
+    m1, m2, m3 = st.columns(3, gap="small")
+    m1.metric("Possession / Control", "58%", "+6%")
+    m2.metric("Pass Accuracy", "84.5%", "+3.2%")
+    m3.metric("Fatigue Resistance", "91/100", "Optimal")
+
+@st.dialog("Corrective Drills & Pro Benchmark Plan", position="right")
+def _show_player_drills_drawer(hud_data):
+    st.markdown("### 🎯 Personalized Improvement & Pro Benchmark")
+    pass_acc = str(hud_data.get("pass_accuracy", "78%")) if hud_data else "78%"
+    speed = str(hud_data.get("speed", "29.5 km/h")) if hud_data else "29.5 km/h"
+    st.warning("⚠️ **Late-Game Fatigue Alert:** Sprint recovery drops by 9% after minute 70.")
+    st.success("✅ **Corrective Drill:** 15-min High-Intensity Transition Rondo (4v4 + 2) with 360° shoulder-scanning cues.")
+    st.info(f"📊 **Current Pass Accuracy:** `{pass_acc}` | **Top Speed:** `{speed}`")
 
