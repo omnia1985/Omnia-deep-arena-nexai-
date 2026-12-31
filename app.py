@@ -275,3 +275,74 @@ def t(key):
 
 if st.session_state.lang == "AR":
     st.markdown("<style>[data-testid='stAppViewContainer'],[data-testid='stSidebar']{direction:rtl;}</style>", unsafe_allow_html=True)
+def metric(label, value, variant="primary"):
+    cls = "nx-metric-amber" if variant == "amber" else "nx-metric-value"
+    return "<div class='nx-metric'><div class='nx-metric-label'>" + str(label) + "</div><div class='" + cls + "'>" + str(value) + "</div></div>"
+
+def auth_page():
+    col_l, col_c, col_r = st.columns([1, 2, 1])
+    with col_c:
+        if os.path.exists("logo.png"):
+            st.image("logo.png", width=220)
+        st.markdown("<div class='nx-title' style='text-align:center;'>OMNIA DEEPARENA — NEXIA</div>", unsafe_allow_html=True)
+        st.markdown("<div style='text-align:center; color:#f8fafc; font-weight:700; font-size:1.05rem; margin-bottom:6px;'>AI-POWERED FOOTBALL INTELLIGENCE ECOSYSTEM</div>", unsafe_allow_html=True)
+        st.markdown("<div style='text-align:center; color:#94a3b8; font-size:0.85rem; margin-bottom:14px;'>Computer Vision Match Analytics • AI 4-Engine Suite • Global Talent Scouting</div>", unsafe_allow_html=True)
+        st.markdown("<div style='display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:18px;'><span class='nx-badge-verified'>🎥 AI Video Analysis</span><span class='nx-badge-verified'>⚡ AI 4-Engine Suite</span><span class='nx-badge-verified'>🌍 Scouts Hub</span></div>", unsafe_allow_html=True)
+        tabs = st.tabs([t("login_title"), t("signup_title")])
+        with tabs[0]:
+            with st.form("login_form"):
+                email = st.text_input(t("email"), key="login_email")
+                pwd = st.text_input(t("password"), type="password", key="login_pwd")
+                if st.form_submit_button(t("login_btn")):
+                    if not email or not pwd:
+                        st.error("Missing email or password.")
+                    else:
+                        try:
+                            client = create_client(SUPABASE_URL, SUPABASE_ANON_KEY)
+                            resp = client.auth.sign_in_with_password({"email": email, "password": pwd})
+                            st.session_state.access_token = resp.session.access_token
+                            st.session_state.refresh_token = resp.session.refresh_token
+                            st.session_state.user_id = resp.user.id
+                            st.session_state.user_email = resp.user.email
+                            try:
+                                prof = (client.table("profiles").select("*").eq("id", resp.user.id).single().execute()).data
+                                if prof:
+                                    st.session_state.lang = prof.get("language", "EN")
+                                    st.session_state.role = prof.get("role", "player")
+                            except Exception:
+                                pass
+                            st.rerun()
+                        except Exception as e:
+                            st.error(f"Login failed: {e}")
+        with tabs[1]:
+            with st.form("signup_form"):
+                name = st.text_input(t("full_name"), key="su_name")
+                email = st.text_input(t("email"), key="su_email")
+                pwd = st.text_input(t("password"), type="password", key="su_pwd")
+                if st.form_submit_button(t("signup_btn")):
+                    if not email or len(pwd) < 6:
+                        st.error("Email required and password ≥ 6 chars.")
+                    else:
+                        try:
+                            client = create_client(SUPABASE_URL, SUPABASE_ANON_KEY)
+                            resp = client.auth.sign_up({"email": email, "password": pwd, "options": {"data": {"full_name": name or email.split("@")[0]}}})
+                            if resp.session:
+                                st.session_state.access_token = resp.session.access_token
+                                st.session_state.refresh_token = resp.session.refresh_token
+                                st.session_state.user_id = resp.user.id
+                                st.session_state.user_email = resp.user.email
+                                st.rerun()
+                            else:
+                                st.success(t("check_email"))
+                        except Exception as e:
+                            st.error(f"Signup failed: {e}")
+        st.markdown("<div style='text-align:center; color:#64748b; font-size:0.75rem; margin-top:16px; letter-spacing:1px;'>DEEP-TECH SPORTS INTELLIGENCE PLATFORM • LONDON, UK</div>", unsafe_allow_html=True)
+
+def require_auth():
+    if st.query_params.get("payment") == "success" and st.query_params.get("uid"):
+        st.session_state.user_id = st.query_params.get("uid")
+        st.query_params.clear()
+        st.rerun()
+    if not st.session_state.get("user_id"):
+        auth_page()
+        st.stop()
