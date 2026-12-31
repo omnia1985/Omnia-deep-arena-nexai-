@@ -933,6 +933,16 @@ def page_academies():
                     st.success(t("gdpr_ok"))
                 except Exception as e:
                     st.error(f"Failed: {e}")
+    st.divider(gap="medium")
+    st.markdown("""
+    <div class='nx-card' style='border-left: 4px solid #f59e0b;'>
+        <div class='nx-card-title' style='color:#f59e0b;'>🧠 SELF-TRAINING AI DATA FLYWHEEL (ACTIVE LEARNING)</div>
+        <div class='nx-card-body'>
+            <b>Current Engine:</b> Omnia-Vision-v1.0 &nbsp;|&nbsp;
+            <b>Auto-Learning Status:</b> 🟢 Capturing Low-Confidence Frames (&lt;65%) for Automatic Retraining (UK GDPR Anonymised)
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 def page_scouts():
     st.markdown(f"<div class='nx-title'>{t('p4_title')}</div>", unsafe_allow_html=True)
