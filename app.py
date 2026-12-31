@@ -481,7 +481,7 @@ def page_billing():
                     pass
             except Exception as e:
                 st.error(f"Stripe Error: {e}")
-                    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.markdown("<hr/>", unsafe_allow_html=True)
     st.markdown("#### 3. Instant 24-Hour Day Passes (£ GBP — Pay Once, Use for 24h):")
     d1, d2, d3, d4 = st.columns(4)
     with d1:
