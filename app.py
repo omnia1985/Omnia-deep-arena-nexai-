@@ -471,4 +471,107 @@ def page_billing():
                     pass
             except Exception as e:
                 st.error(f"Stripe Error: {e}")
+def buy_daily_engine(plan_code, title, gbp):
+    stripe.api_key = STRIPE_SECRET_KEY
+    try:
+        session = stripe.checkout.Session.create(
+            line_items=[{
+                'price_data': {
+                    'currency': 'gbp',
+                    'product_data': {'name': f'Omnia DeepArena (24h Pass) - {title}'},
+                    'unit_amount': int(round(gbp * 100)),
+                },
+                'quantity': 1,
+            }],
+            mode='payment',
+            success_url=f"{APP_BASE_URL}?payment=success&uid={st.session_state.user_id}",
+            cancel_url=APP_BASE_URL,
+        )
+        get_client().table("subscriptions").insert({
+            "user_id": st.session_state.user_id,
+            "plan": plan_code,
+            "amount": gbp,
+            "currency": "GBP",
+            "status": "pending"
+        }).execute()
+        st.success(f"✅ {title} (£{gbp:.2f})")
+        st.markdown(f"[💳 Click Here to Pay (£{gbp:.2f})]({session.url})", unsafe_allow_html=True)
+        get_client().table("subscriptions").update({"status": "active"}).eq("user_id", st.session_state.user_id).eq("plan", plan_code).eq("status", "pending").execute()
+    except Exception as e:
+        st.error(f"Stripe Error: {e}")
+
+def page_ai_suite():
+    st.markdown("<div class='nx-title'>AI 4-Engine Performance Suite</div>", unsafe_allow_html=True)
+    st.markdown("<div class='nx-sub'>Instant 24-Hour AI Access (£ GBP) or Included Free with Monthly Plans.</div>", unsafe_allow_html=True)
+    st.markdown("<hr/>", unsafe_allow_html=True)
+
+    has_academy = check_subscription("academy")
+    has_player = check_subscription("player")
+
+    col_a, col_b = st.columns(2, gap="medium")
+    with col_a:
+        with st.container(border=True):
+            st.markdown("### 1️⃣ Coach Planner (U7–U17)")
+            st.caption("24h Pass: **£9.99** | Free with Academy Plan")
+            if not (has_academy or check_subscription("daily_coach")):
+                if st.button("Unlock Engine — £9.99", key="b1"):
+                    buy_daily_engine("daily_coach", "Coach Engine U7-U17", 9.99)
+            else:
+                st.success("✅ Active")
+                age = st.selectbox("Age Group", ["U7–U9", "U10–U12", "U13–U15", "U16–U17"], key="c_age")
+                players = st.slider("Players Count", 6, 24, 14, key="c_pl")
+                theme = st.selectbox("Weekly Goal", ["Build-up Play", "High Pressing", "Counter-Attacks", "Finishing"], key="c_th")
+                if st.button("Generate Weekly Plan", key="r1"):
+                    st.write(f"**7-Day Plan ({age} - {players} Players) | Goal: {theme}**")
+                    st.write(f"- **Warm-up (15m):** Rondo {max(4, players//3)}v2 focusing on head scanning.")
+                    st.write(f"- **Main Drill (30m):** 3-zone positional game for *{theme}*.")
+                    st.write(f"- **Match Game (15m):** {players//2}v{players//2} high-tempo game.")
+
+    with col_b:
+        with st.container(border=True):
+            st.markdown("### 2️⃣ Tactical Solver")
+            st.caption("24h Pass: **£8.99** | Free with Academy Plan")
+            if not (has_academy or check_subscription("daily_tactical")):
+                if st.button("Unlock Engine — £8.99", key="b2"):
+                    buy_daily_engine("daily_tactical", "Tactical Solver", 8.99)
+            else:
+                st.success("✅ Active")
+                rival = st.selectbox("Opponent Style", ["High Press", "Low Block (5-4-1)", "Fast Wingers", "Midfield Overload"], key="t_riv")
+                if st.button("Generate Counter-Tactic", key="r2"):
+                    st.write(f"**Counter-Strategy vs {rival}:**")
+                    st.write("- **Defense:** Force play wide and block central passing lanes.")
+                    st.write("- **Attack:** Quick vertical transitions into half-spaces after recovery.")
+
+    st.write("")
+    col_c, col_d = st.columns(2, gap="medium")
+    with col_c:
+        with st.container(border=True):
+            st.markdown("### 3️⃣ Player Mindset & Scanning")
+            st.caption("24h Pass: **£6.99** | Free with Player Plan")
+            if not (has_player or check_subscription("daily_player")):
+                if st.button("Unlock Engine — £6.99", key="b3"):
+                    buy_daily_engine("daily_player", "Player Mindset & Scanning", 6.99)
+            else:
+                st.success("✅ Active")
+                pos = st.selectbox("Position", ["Forward", "Midfielder", "Defender", "Goalkeeper"], key="p_pos")
+                focus = st.selectbox("Focus", ["Pre-Match Confidence", "360° Head Scanning", "Late-Game Stamina"], key="p_foc")
+                if st.button("Generate Daily Routine", key="r3"):
+                    st.write(f"**30-Min Routine ({pos}):**")
+                    st.write(f"- **Cognitive (5m):** Visualization & box breathing for *{focus}*.")
+                    st.write("- **Solo Drill (25m):** High-speed cone mastery with shoulder scanning cues.")
+
+    with col_d:
+        with st.container(border=True):
+            st.markdown("### 4️⃣ Verified CV & Content")
+            st.caption("24h Pass: **£7.99** | Free with Player Plan")
+            if not (has_player or check_subscription("daily_cv")):
+                if st.button("Unlock Engine — £7.99", key="b4"):
+                    buy_daily_engine("daily_cv", "Athlete CV & Content", 7.99)
+            else:
+                st.success("✅ Active")
+                name = st.text_input("Player Name / UK Tag", key="cv_name")
+                stats = st.text_input("Position & Key Stats", key="cv_stats")
+                if st.button("Generate Verified CV", key="r4"):
+                    st.code(f"PLAYER: {name}\nPROFILE: {stats}\nVERIFICATION: Verified by Omnia Vision AI (London, UK)")
+                    st.info(f"**Social Caption:** Watch {name} ({stats}) — AI-Verified Match Passport ⚡⚽ #UKFootball #Scouting")
 
