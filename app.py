@@ -274,6 +274,14 @@ T = {
     "b_total": T6("Total Monthly Price", "الإجمالي الشهري", "Prix total", "Precio total", "Prezzo totale", "Gesamtpreis"),
     "b_confirm": T6("Proceed to Secure UK Checkout", "الانتقال للدفع الآمن (£)", "Passer au paiement sécurisé", "Pasar al pago seguro", "Vai al pagamento sicuro", "Weiter zur sicheren Zahlung"),
     "b_pay_link": T6("Click here to complete payment securely via Stripe", "اضغط هنا لإتمام الدفع بأمان عبر Stripe", "Cliquez ici pour payer avec Stripe", "Haga clic aquí para pagar con Stripe", "Clicca qui per pagare con Stripe", "Klicken Sie hier für Stripe-Zahlung"),
+        "ai_suite_title": T6("AI 4-Engine Performance Suite", "محركات الذكاء الأربعة", "Suite 4 Moteurs IA", "Suite 4 Motores IA", "Suite 4 Motori IA", "KI 4-Engines Suite"),
+    "ai_suite_sub": T6("Instant 24-Hour AI Access (£ GBP) or Free with Monthly Plans.", "وصول فوري لمدة 24 ساعة (£) أو مجاناً مع الباقات الشهرية.", "Accès instantané 24h (£) ou inclus.", "Acceso instantáneo 24h (£) o incluido.", "Accesso istantaneo 24h (£) o incluso.", "Sofortiger 24h-Zugang (£) oder inklusive."),
+    "eng1_title": T6("1️⃣ Coach Planner (U7–U17)", "1️⃣ مخطط المدربين (U7–U17)", "1️⃣ Planificateur Coach", "1️⃣ Planificador Entrenador", "1️⃣ Pianificatore Allenatore", "1️⃣ Trainer-Planer"),
+    "eng2_title": T6("2️⃣ Tactical Solver", "2️⃣ محلل الحلول التكتيكية", "2️⃣ Solveur Tactique", "2️⃣ Solucionador Táctico", "2️⃣ Risolutore Tattico", "2️⃣ Taktik-Löser"),
+    "eng3_title": T6("3️⃣ Player Mindset & Scanning", "3️⃣ ذهنية ومسح رأس اللاعب", "3️⃣ Mental & Scan Joueur", "3️⃣ Mentalidad y Escaneo", "3️⃣ Mentalità e Scansione", "3️⃣ Spieler-Mindset & Scan"),
+    "eng4_title": T6("4️⃣ Verified CV & Content", "4️⃣ السيرة الموثقة والمحتوى", "4️⃣ CV Vérifié & Contenu", "4️⃣ CV Verificado y Contenido", "4️⃣ CV Verificato e Contenuto", "4️⃣ Verifizierter Lebenslauf"),
+    "day_passes_title": T6("3. Instant 24-Hour Day Passes (£ GBP)", "3. باقات اليوم الواحد الفورية (£ GBP)", "3. Pass Journaliers 24h (£ GBP)", "3. Pases Diarios 24h (£ GBP)", "3. Pass Giornalieri 24h (£ GBP)", "3. Tagespässe 24h (£ GBP)"),
+
 }
 
 def t(key):
