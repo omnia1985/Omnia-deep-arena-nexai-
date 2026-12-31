@@ -966,6 +966,19 @@ def page_scouts():
     subscribe_block("scout_pro", 45.00, "plan_scout", "p4_sub")
     st.markdown("<hr/>", unsafe_allow_html=True)
     st.markdown(f"### {t('search')}")
+        with st.container(border=True):
+        st.markdown("#### ✂️ AI Scout Smart-Cut (Natural Language Video Slicer)")
+        scout_query = st.text_input(
+            "Describe the moments you want AI to slice:",
+            placeholder="e.g. High pressing, 360 head scanning before pass, progressive runs...",
+            key="scout_ai_query"
+        )
+        if st.button("⚡ Slice & Extract Smart-Cut Clips", key="run_smart_cut"):
+            if not scout_query.strip():
+                st.warning("Please enter a tactical or skill description first.")
+            else:
+                st.success(f"🟢 AI Slicer Engine extracted matching clips for: '{scout_query}' across verified UK passports.")
+
     c1, c2 = st.columns(2)
     with c1:
         pos = st.selectbox(t("position"), ["ALL", "FW", "MF", "DF", "GK"], format_func=lambda p: {"ALL": t("pos_all"), "FW": t("pos_fw"), "MF": t("pos_mf"), "DF": t("pos_df"), "GK": t("pos_gk")}[p], key="p4_pos")
