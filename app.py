@@ -970,7 +970,7 @@ def page_scouts():
     subscribe_block("scout_pro", 45.00, "plan_scout", "p4_sub")
     st.markdown("<hr/>", unsafe_allow_html=True)
     st.markdown(f"### {t('search')}")
-        with st.container(border=True):
+    with st.container(border=True):
         st.markdown("#### ✂️ AI Scout Smart-Cut (Natural Language Video Slicer)")
         scout_query = st.text_input(
             "Describe the moments you want AI to slice:",
