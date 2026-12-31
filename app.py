@@ -128,6 +128,9 @@ div[role="alert"] > div {
 div[role="alert"] p, div[role="alert"] span, div[role="alert"] div {
     color: #f8fafc !important;
 }
+li, [data-testid="stMarkdownContainer"] li, [data-testid="stDialog"] button {
+    color: #f8fafc !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
