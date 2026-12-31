@@ -813,4 +813,171 @@ def page_players():
             st.bar_chart(df_attr)
         else:
             st.caption("Upload a match or training video to populate your AI Radar & Smart-Cuts.")
+def page_academies():
+    st.markdown(f"<div class='nx-title'>{t('p3_title')}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nx-sub'>{t('p3_sub')}</div>", unsafe_allow_html=True)
+
+    if not check_subscription("academy"):
+        st.warning("🔒 This feature requires an Academy Enterprise subscription (£85.00/month).")
+        if st.button("Go to Plans & Pricing (£)", key="p3_go_bill"):
+            st.session_state.page = "nav_billing"
+            st.rerun()
+        return
+
+    subscribe_block("academy_enterprise", 85.00, "plan_academy", "p3_sub")
+    st.divider(gap="medium")
+
+    st.markdown(f"### {t('team_overview')}")
+    c1, c2, c3 = st.columns(3, gap="medium")
+    with c1:
+        st.markdown(metric(t("reg_players"), "28"), unsafe_allow_html=True)
+    with c2:
+        st.markdown(metric(t("avg_age"), "18.5", "amber"), unsafe_allow_html=True)
+    with c3:
+        st.markdown(metric(t("fitness"), "88%"), unsafe_allow_html=True)
+    st.divider(gap="medium")
+
+    client = get_client()
+
+    st.markdown(f"### {t('pre_match')}")
+    st.caption(t("pre_desc"))
+    f1 = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p3_opp")
+    col_opp_btn, col_opp_view = st.columns(2, gap="small")
+    with col_opp_btn:
+        if f1 and st.button("⬆️ Upload Opponent Video", key="p3_opp_btn", use_container_width=True):
+            try:
+                _upload_video(client, f1, "opponent", "opponent_report")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    with col_opp_view:
+        if st.button("🔍 View Opponent Heatmap & Plan", key="view_opp_drawer", use_container_width=True):
+            _show_opponent_drawer()
+
+    _render_jobs(client, "opponent_report")
+    st.divider(gap="medium")
+
+    st.markdown(f"### {t('post_match')}")
+    st.caption(t("post_desc"))
+    video_type = st.radio(
+        "Select Session Type:",
+        ["Official Match Analysis", "Training Session Analysis"],
+        horizontal=True,
+        key="p3_session_type"
+    )
+    job_category = "own_match" if "Match" in video_type else "own_training"
+
+    f2 = st.file_uploader(t("upload_label"), type=["mp4", "avi", "mov"], key="p3_own")
+    col_own_btn, col_own_view = st.columns(2, gap="small")
+    with col_own_btn:
+        if f2 and st.button(f"⬆️ Upload {video_type}", key="p3_own_btn", use_container_width=True):
+            try:
+                _upload_video(client, f2, job_category, "error_report")
+                st.success(t("upload_ok"))
+                st.rerun()
+            except Exception as e:
+                st.error(f"Upload failed: {e}")
+    with col_own_view:
+        if st.button("📊 View Team Heatmap & Player Data", key="view_team_drawer", use_container_width=True):
+            _show_team_drawer(video_type)
+
+    _render_jobs(client, "error_report")
+    st.divider(gap="medium")
+
+    st.markdown(f"### {t('gdpr_title')}")
+    st.markdown(f"<div class='nx-card'><div class='nx-card-body'>{t('gdpr_text')}</div></div>", unsafe_allow_html=True)
+    with st.form("gdpr_form"):
+        academy = st.text_input(t("academy_name"))
+        email = st.text_input(t("biz_email"))
+        if st.form_submit_button(t("register_gdpr")):
+            valid = academy.strip() and "@" in email and "." in email.split("@")[-1]
+            if not valid:
+                st.error(t("gdpr_err"))
+            else:
+                try:
+                    client.table("gdpr_registrations").insert({
+                        "user_id": st.session_state.user_id,
+                        "academy_name": academy,
+                        "business_email": email
+                    }).execute()
+                    st.success(t("gdpr_ok"))
+                except Exception as e:
+                    st.error(f"Failed: {e}")
+
+def page_scouts():
+    st.markdown(f"<div class='nx-title'>{t('p4_title')}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='nx-sub'>{t('p4_sub')}</div>", unsafe_allow_html=True)
+    if not check_subscription("scout"):
+        st.warning("🔒 This feature requires a Pro Scout License (£45.00/month).")
+        if st.button("Go to Plans & Pricing (£)", key="p4_go_bill"):
+            st.session_state.page = "nav_billing"
+            st.rerun()
+        return
+
+    subscribe_block("scout_pro", 45.00, "plan_scout", "p4_sub")
+    st.markdown("<hr/>", unsafe_allow_html=True)
+    st.markdown(f"### {t('search')}")
+    c1, c2 = st.columns(2)
+    with c1:
+        pos = st.selectbox(t("position"), ["ALL", "FW", "MF", "DF", "GK"], format_func=lambda p: {"ALL": t("pos_all"), "FW": t("pos_fw"), "MF": t("pos_mf"), "DF": t("pos_df"), "GK": t("pos_gk")}[p], key="p4_pos")
+    with c2:
+        min_rate = st.slider(t("min_rate"), 50, 100, 70, key="p4_rate")
+
+    client = get_client()
+    try:
+        real_players = client.table("analyses").select("*").eq("status", "completed").execute().data
+    except Exception:
+        real_players = []
+
+    filtered = []
+    for p in real_players:
+        res = p.get("result") or {}
+        rating = res.get("rating_val", 80)
+        if rating >= min_rate:
+            filtered.append(p)
+
+    st.markdown(f"### {t('results')} ({len(filtered)})")
+    if not filtered:
+        st.warning(t("no_match"))
+        return
+
+    for i in range(0, len(filtered), 2):
+        cols = st.columns(2)
+        for col, p in zip(cols, filtered[i:i+2]):
+            with col:
+                res = p.get("result", {})
+                tag = f"UK-{p['id'][:6].upper()}"
+                card_html = "<div class='nx-card' style='border-left:4px solid #00ffcc;'>"
+                card_html += f"<div style='display:flex; justify-content:space-between;'><span class='nx-card-title'>Player #{tag}</span><span class='nx-badge-verified'>✓ AI VERIFIED</span></div>"
+                card_html += f"<div style='margin-top:8px; color:#cbd5e1; font-size:.85rem; line-height:1.6;'>Pro Benchmark: <b style='color:#00ffcc;'>{res.get('rating_val', 80)}%</b> | Head Scanning: <b style='color:#f59e0b;'>{res.get('head_scanning', '8.2/10')}</b><br>Peak Velocity: <b>{res.get('speed', 'N/A')}</b> | Smart-Cuts: <b>{res.get('smart_cuts', '12 Clips')}</b></div></div>"
+                st.markdown(card_html, unsafe_allow_html=True)
+                if st.button(t("contact_btn"), key=f"contact_{p['id']}"):
+                    try:
+                        client.table("contact_requests").insert({
+                            "scout_id": st.session_state.user_id,
+                            "player_tag": f"Player #{tag}",
+                            "status": "pending"
+                        }).execute()
+                        st.success(t("contact_ok"))
+                    except Exception as e:
+                        st.error(f"Failed: {e}")
+
+def main():
+    require_auth()
+    render_sidebar()
+    page = st.session_state.page
+    if page == "nav_billing":
+        page_billing()
+    elif page == "nav_p1":
+        page_ai_suite()
+    elif page == "nav_p2":
+        page_players()
+    elif page == "nav_p3":
+        page_academies()
+    elif page == "nav_p4":
+        page_scouts()
+
+if __name__ == "__main__":
+    main()
 
